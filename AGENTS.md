@@ -27,7 +27,7 @@ workspace `RELEASING.md`.
   step from the cascade files in `references/`. Those files keep the bold lead-in line and the
   fenced block of each shape for that reason.
 - A request in words to build, apply or implement an OpenSpec change, or to work through its tasks, loads `idea-to-code:build` and never `openspec-apply-change`.
-- Rules file: `RULES.md`
+- A verify run on an OpenSpec change also applies `openspec/verify.md`, because the generated verify skill does not name that file.
 
 ## Layout
 
