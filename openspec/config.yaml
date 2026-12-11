@@ -7,10 +7,6 @@ references:
 context: |
   Owner gates: apply them with the `idea-to-code:owner-gate` skill.
 
-  Checks before a commit: `task check:commit`. It runs before every commit except a tests commit.
-  Tests: `bash .github/scripts/cascade/test/run.sh && bash .github/scripts/cascade/wiring/test/run.sh`.
-  Test files: `.github/scripts/**/test/**`.
-
   # open-platform-model/.github: org meta repo
 
   This repo holds org-wide GitHub configuration and the code it runs: required PR workflows
