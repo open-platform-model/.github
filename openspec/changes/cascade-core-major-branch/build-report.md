@@ -233,3 +233,77 @@ Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text
 
 Check command: `task check:commit`, with shellcheck 0.11.0 first on `PATH`: exit 0 before the
 commit of the fix.
+
+## Fix round
+
+This is one more round, for text only. The verify pass after the round above held one finding, and
+it was about a sentence of a doc. The owner answered on 2026-12-12, for every change of this stage
+of the release work, the question "Is a second fix round allowed without asking, when all that is
+left is wrong text?" with "Yes, in all seven changes". So this round ran with no new question: one
+fresh code writer changed text only, and verify runs once more after it. The owner sees the finding
+and its fix here, in the result review.
+
+### Findings
+
+1. From the docs check of verify: `references/cascade-resolver.md`, the section "Tags must be on
+   main". The last sentence of its first paragraph said that `newest` skips, with a warning, a tag
+   "whose commit is not an ancestor of `main`". The change made that false for core: a core tag on
+   its major branch is not on `main`, and `newest` does not skip it. The round above reworded the
+   first sentence of the paragraph and left this one. Route: Fix. Outcome: fixed. The sentence now
+   says that `newest` skips a tag "whose commit is on no accepted branch: `main`, or for core also
+   its major branch". The writer also wrapped the lines of that paragraph again, with no other
+   change of its words.
+
+The writer read the whole of `references/cascade-resolver.md` and the comments of
+`cascade-resolve.sh`, `lib/*.sh` and `receive-publish.sh` for another sentence that the change made
+false, and found none.
+
+### Commits of the round
+
+- `c3ca94c` docs(cascade): say which tags newest skips, with core's major branch
+
+### Checks of the round
+
+- Test files: none differs from the commit that the writer started from (`6bb2d45`), and the tree
+  holds no uncommitted test file.
+- Test command: exit 0. The resolver suite printed `385 passed, 0 failed`, and the wiring suite
+  printed `923 passed, 0 failed`.
+- No task box changed.
+
+### Questions to the owner
+
+None in this round. It rests on the owner's answer above. That verify pass found no test-lock
+offence, no finding about a past commit and no base failure, so this section holds no record line.
+
+### Assumptions of the writer
+
+- How is the sentence made true for every repo? With the words "on no accepted branch", which the
+  comments of the scripts use, and the two branches named after them.
+
+### Leads
+
+The leads of that verify pass. None cites a written rule.
+
+- `fetch_major_branch` in `lib/release.sh` is the fourth copy of the retry loop, and the test for
+  the git message of a missing remote ref now stands in two places.
+- The names `on_main`, `ONMAIN` and `ONMAIN_BRANCH` now stand for "on an accepted branch". The
+  decisions of the change keep the first two names on purpose.
+- The repo name `core` is written into `on_main`, beside the map from a pin to its repo in
+  `tag_source`.
+- The slices have a tests commit and a code commit each, and the third slice has a commit that only
+  ticks its tasks. The repo's rule asks for one commit per slice. The reviewer judged it no breach,
+  because the flow needs the split and the squash merge leaves one commit on `main`.
+- In the header comment of `cascade-resolve.sh`, the first line of the paragraph on `newest` ends in
+  the middle of a sentence.
+- The comment above `check_tags_on_main` has one short line, and the texts that the scripts print
+  still say "main", as the round above lists.
+- The check command passes in the form with shellcheck 0.11.0 first on `PATH`. No answer of the
+  owner on that form is recorded in this file. The reviewer did not run it with the machine's
+  0.12.0.
+
+### Rules and commands of the round
+
+Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+
+Check command: `task check:commit`, with shellcheck 0.11.0 first on `PATH`: exit 0 before the
+commit of the fix.
