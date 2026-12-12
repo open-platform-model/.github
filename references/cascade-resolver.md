@@ -49,8 +49,9 @@ with a warning, one whose commit is on no accepted branch: `main`, or for core a
 the branch named `v` and the major of the tag: the tag `v1.2.0` on the branch `v1`. `main` is tried
 first, and the branch is fetched only for a core tag that is not on `main`. The major is digits only.
 A major branch that core does not hold means the tag is not accepted, and it is no error. A failed
-fetch of the major branch is retried like the other git calls (4 attempts in all), then ends with
-exit 1. Every other repo keeps the main-only rule, and no other branch of it is fetched.
+fetch of the major branch is retried like the remote tag list, the clone and the tag fetch (4
+attempts in all), then ends with exit 1. Every other repo keeps the main-only rule, and no other
+branch of it is fetched.
 
 `tag-on-main <pin-key> <v>` answers the same for one version: exit 0 when the tag is on `main` (for
 core, or on its major branch) or when there is no tag to check, 3 when the tag is missing or on no
