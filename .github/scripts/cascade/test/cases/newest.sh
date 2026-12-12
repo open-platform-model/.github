@@ -296,6 +296,21 @@ check "tag-on-main: one clone of core, the fetch of the tag and one fetch of ref
   [ "$(grep -c "^git clone " "$1")" = 1 ] && grep -qF "https://github.com/open-platform-model/core " "$1" &&
     [ "$(grep -c "^git fetch .*+refs/tags/v1.2.0:refs/tags/v1.2.0$" "$1")" = 1 ] &&
     [ "$(grep -c "^git fetch .*+refs/heads/v1:refs/heads/v1$" "$1")" = 1 ]' _ "$FX/git.log"
+# The fetch of the major branch is retried like every git call of the
+# resolver: four attempts in all, sleeping 2, 4 and 8 seconds between them.
+new_fx
+echo v1.2.0 >"$FX/git/core.branch.v1"
+echo 1 >"$FX/git/core.branch.v1.fail"
+expect "tag-on-main: one failed fetch of core's branch v1 is retried" 0 "" -- "$R" tag-on-main opmodel.dev/core@v1 v1.2.0
+check "tag-on-main: the branch v1 was fetched twice, sleeping 2s once" bash -c '
+  [ "$(grep -c "^git fetch .*+refs/heads/v1:refs/heads/v1$" "$1/git.log")" = 2 ] && [ "$(cat "$1/sleep.log")" = 2 ]' _ "$FX"
+new_fx
+echo v1.2.0 >"$FX/git/core.branch.v1"
+: >"$FX/git/core.branch.v1.fail"
+expect "tag-on-main: a fetch of core's branch v1 failing four times is exit 1" 1 "" "after 4 attempts" -- \
+  "$R" tag-on-main opmodel.dev/core@v1 v1.2.0
+check "tag-on-main: the branch v1 was fetched 4 times, sleeping 2, 4 and 8" bash -c '
+  [ "$(grep -c "^git fetch .*+refs/heads/v1:refs/heads/v1$" "$1/git.log")" = 4 ] && [ "$(cat "$1/sleep.log")" = $'"'"'2\n4\n8'"'"' ]' _ "$FX"
 
 # --- holds --------------------------------------------------------------------------
 new_fx

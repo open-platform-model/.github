@@ -37,10 +37,12 @@ done
 # once per clone. `fetch ... origin +refs/heads/<name>:refs/heads/<name>`
 # creates the branch on that commit when the file is present, and fails like
 # real git with "couldn't find remote ref refs/heads/<name>" when it is not.
-# <repo>.clone.fail and <repo>.fetch.fail fail like an unreachable remote,
-# with the counting of <repo>.refs.fail; <repo>.fetch.fail fails tag fetches
-# only. All log to git.log, and clone logs its options, environment and the
-# config real git would see like ls-remote.
+# <repo>.clone.fail, <repo>.fetch.fail and <repo>.branch.<name>.fail fail
+# like an unreachable remote, with the counting of <repo>.refs.fail;
+# <repo>.fetch.fail fails tag fetches only, and <repo>.branch.<name>.fail
+# fails the fetch of the branch <name> only. A marker and its .used counter
+# are never read as the file of a branch. All log to git.log, and clone logs
+# its options, environment and the config real git would see like ls-remote.
 shim_fail() { # shim_fail <marker file>: exit 0 when this call must fail
   local m="$1" n used=0
   [ -e "$m" ] || return 1
@@ -99,6 +101,10 @@ if [ "${1:-}" = clone ] || { [ "${1:-}" = fetch ] && [ -n "$cdir" ] && [ -f "$cd
     +refs/heads/*)
       name="${spec#+refs/heads/}"
       name="${name%%:*}"
+      if shim_fail "$dir/git/$repo.branch.$name.fail"; then
+        echo "fatal: unable to access 'https://github.com/open-platform-model/$repo'" >&2
+        exit 128
+      fi
       if [ ! -f "$dir/git/$repo.branch.$name" ]; then
         echo "fatal: couldn't find remote ref refs/heads/$name" >&2
         exit 128
@@ -117,6 +123,7 @@ if [ "${1:-}" = clone ] || { [ "${1:-}" = fetch ] && [ -n "$cdir" ] && [ -f "$cd
   fi
   bname=""
   for f in "$dir/git/$repo".branch.*; do
+    case "$f" in *.fail | *.fail.used) continue ;; esac
     [ -f "$f" ] || continue
     if grep -qxF -- "$tag" "$f"; then
       bname="${f#"$dir/git/$repo.branch."}"
