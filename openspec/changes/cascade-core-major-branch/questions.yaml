@@ -1,0 +1,706 @@
+idea: "The release cascade accepts, for the repo core only, a release tag whose commit is on the branch named after the major of the tag (tag v1.2.0 on branch v1) when it is not on main; every other repo keeps the main-only rule"
+idea_history: []
+claims:
+  - id: "c1"
+    claim: "Guess: a bare clone made with --single-branch --branch main and --filter=tree:0 can fetch a second branch later by its refspec, the ancestor test against that branch then works with no trees, and a branch that the remote does not hold fails with the words couldn't find remote ref"
+    mark: true
+    source: "evidence/01-git-branch-fetch"
+    read_at: "2ab0ca4"
+  - id: "c2"
+    claim: "Guess: the repo core on GitHub holds a branch named v1, and the release tags of its v1 line have the form v1.x.y with no prefix"
+    mark: true
+    source: "evidence/01-git-branch-fetch"
+    read_at: "2ab0ca4"
+  - id: "c3"
+    claim: "Guess: the publish script checks each tag through the resolver subcommand tag-on-main, so the rule of which tags are trusted sits in one function"
+    mark: true
+    source: ".github/scripts/cascade/wiring/receive-publish.sh:228"
+    read_at: "2ab0ca4"
+  - id: "c4"
+    claim: "Guess: the wiring test suite runs the real resolver with the git stand-in of the resolver suite, so a core fixture works in both suites"
+    mark: true
+    source: ".github/scripts/cascade/wiring/test/shim/git:26"
+    read_at: "2ab0ca4"
+  - id: "c5"
+    claim: "Guess: newest answers a v1 candidate for the core pin when --current is a v1 version, because the major filter comes from --current"
+    mark: true
+    source: ".github/scripts/cascade/lib/semver.sh:126"
+    read_at: "2ab0ca4"
+  - id: "c6"
+    claim: "Guess: only the specs cascade-resolver, cascade-receive and cascade-resolver-checks state the main-only rule of the tag check"
+    mark: false
+    source: "openspec/specs/cascade-resolver/spec.md:428"
+    read_at: "2ab0ca4"
+  - id: "c7"
+    claim: "One function, on_main, holds the rule: it clones the repo bare, tree-less and main only, fetches the one tag and tests whether the tag's commit is an ancestor of main"
+    mark: true
+    source: ".github/scripts/cascade/lib/release.sh:101"
+    read_at: "2ab0ca4"
+  - id: "c8"
+    claim: "on_main has two callers in the resolver: probe_first of newest, which skips a candidate with a warning, and the subcommand tag-on-main, which exits 3"
+    mark: true
+    source: ".github/scripts/cascade/cascade-resolve.sh:197"
+    read_at: "2ab0ca4"
+  - id: "c9"
+    claim: "The pin key opmodel.dev/core of any major maps to the repo core with no tag prefix, so the checked tag of core v1.2.0 is v1.2.0"
+    mark: true
+    source: ".github/scripts/cascade/lib/release.sh:78"
+    read_at: "2ab0ca4"
+  - id: "c10"
+    claim: "The git stand-in of the resolver suite builds the clone with a main branch only, and puts a fetched tag on main or on a commit main never had; it has no fixture for a second branch"
+    mark: true
+    source: ".github/scripts/cascade/test/shim/git:86"
+    read_at: "2ab0ca4"
+  - id: "c11"
+    claim: "Four requirements state the main-only rule: three in the spec cascade-resolver (newest answers only candidates whose tag is on main, the tag check uses git only, tag-on-main answers the check for one version) and one in the spec cascade-receive (publish checks the tag of each moved pin); the spec cascade-resolver-checks does not state it"
+    mark: true
+    source: "openspec/specs/cascade-receive/spec.md:564"
+    read_at: "2ab0ca4"
+  - id: "c12"
+    claim: "The reference of the resolver words the rule under the heading Tags must be on main, and says that release branches are not accepted yet"
+    mark: true
+    source: "references/cascade-resolver.md:38"
+    read_at: "2ab0ca4"
+  - id: "c13"
+    claim: "The real tag v1.1.0 of core is on the branch v1 and not on main, so the resolver skips it today"
+    mark: true
+    source: "evidence/01-git-branch-fetch"
+    read_at: "2ab0ca4"
+  - id: "c14"
+    claim: "The canonical stub does not know the subcommand tag-on-main, so the change does not touch the stub or its checksum"
+    mark: true
+    source: ".github/scripts/cascade/stub-resolve.sh:1"
+    read_at: "2ab0ca4"
+  - id: "c15"
+    claim: "The notify side of the cascade does not check the branch of a release, so a release of core from its v1 branch can start the cascade"
+    mark: true
+    source: ".github/scripts/cascade/wiring/notify.sh:1"
+    read_at: "2ab0ca4"
+  - id: "c16"
+    claim: "The requirement Newest answers only candidates whose tag is on main holds one scenario, A forged tag, and says that a candidate is answered only when its tag's commit is on main of its repo"
+    mark: true
+    source: "openspec/specs/cascade-resolver/spec.md:428"
+    read_at: "2ab0ca4"
+  - id: "c17"
+    claim: "The requirement The tag check uses git only holds one scenario, Git failure, and names a tree-less bare clone and a fetch of the one tag"
+    mark: true
+    source: "openspec/specs/cascade-resolver/spec.md:446"
+    read_at: "2ab0ca4"
+  - id: "c18"
+    claim: "The requirement tag-on-main answers the check for one version holds one scenario, One version checked on its own, and gives exit 0 on main or with no tag to check, 3 when missing or off main, 1 on a git failure"
+    mark: true
+    source: "openspec/specs/cascade-resolver/spec.md:464"
+    read_at: "2ab0ca4"
+  - id: "c19"
+    claim: "The requirement Publish checks the tag of each moved pin holds one scenario, A pin moved to a forged tag, and says that publish refuses when the tag is not on main of its repo or the check fails"
+    mark: true
+    source: "openspec/specs/cascade-receive/spec.md:562"
+    read_at: "2ab0ca4"
+critical:
+  - behaviour: "A core tag is also accepted on the branch named after its major"
+    criterion: "security"
+    why: "The rule decides which release tags the cascade trusts, so a fault in it lets a forged tag become a cascade pull request."
+    by: "agent"
+    at: "2026-12-12T14:43:04Z"
+    dropped_by: null
+    dropped_why: null
+    dropped_at: null
+  - behaviour: "Only core has a second accepted branch"
+    criterion: "security"
+    why: "A second trusted branch in any other repo would let a tag on a branch that nobody protects become a cascade pull request."
+    by: "agent"
+    at: "2026-12-12T14:49:14Z"
+    dropped_by: null
+    dropped_why: null
+    dropped_at: null
+entries:
+  - id: "q1"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "question"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-12T14:42:44Z"
+    question: "Which release tags of core does the cascade accept besides the tags on main?"
+    background: "The resolver proposes a version only when its release tag is on main of its repo, and publish refuses any other. Core keeps its v1 line on the branch v1, so its tag v1.1.0 is not on main and the cascade skips it today. The tools of the V1 release pin core v1 versions."
+    options:
+      a: "A tag on the branch named after the major of the tag (v1.2.0 on v1), for the repo core only"
+      b: "No other tag: every repo keeps the main-only rule"
+      c: "A tag on a release branch or a major branch, for every repo"
+    pros:
+      a: "The v1 line of core reaches its receivers, and no other repo gains a second trusted branch"
+      b: "One trusted branch in each repo"
+      c: "One rule for every repo"
+    cons:
+      a: "The trust in a core tag now rests on two branches"
+      b: "No release of the v1 line of core ever becomes a cascade pull request"
+      c: "Every repo gains trusted branches that nobody protects today"
+    recommended: "a"
+    reason: "Only core has a second release line today, and its v1 branch is protected and patch-only."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: "a"
+    predicted_outcome: "tag-on-main opmodel.dev/core of major 1 with a tag on v1 exits 0, and the same call for a library tag on a branch v1 exits 3"
+    answer:
+      choice: "a"
+      text: null
+      why: "The cascade accepts a core tag on the branch named after its major, core only (the owner's decision of 2026-12-11 in the plan of the V1 release)."
+      by: "owner"
+      rule: null
+      at: "2026-12-12T14:42:44Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null
+  - id: "q2"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T14:43:03Z"
+    question: "In which order are the branches tried, and what does a missing major branch mean?"
+    options:
+      a: "Main first for every repo; for core only, a tag that is not on main is then tried against the branch named v and the major of the tag; a branch that core does not hold means not accepted"
+      b: "A fixed list in the code that names core and v1 only"
+      c: "The major branch first, then main"
+    cons:
+      b: "A later major line of core needs a new change of the cascade, and the owner's rule names the branch by the major, not v1 alone"
+      c: "Every core check pays a branch fetch, also for the v2 tags that are on main"
+    recommended: "a"
+    reason: "Main first keeps every answer of today as it is and costs no extra fetch for a tag on main. The rule by name follows the owner's words and needs no new change when core opens another major line."
+    predicted_answer: null
+    predicted_outcome: "A core tag on main is accepted with no fetch of a branch, and a core v0 tag that is not on main is refused because core has no branch v0"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:43:03Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The rule trusts every branch of core named v and a number, so a branch of that form that nobody protects would let a forged tag pass, where a fixed list of core and v1 would not."
+    observed: null
+  - id: "q3"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T14:43:03Z"
+    question: "What does the trust in a tag on a major branch of core rest on?"
+    options:
+      a: "A precondition that the design states: each branch of core named v and a number is protected like main and admitted to the release Environment. It is a GitHub setting of the owner, and no work of this change"
+      b: "The resolver reads the protection of the branch from the GitHub API before it accepts the tag"
+    cons:
+      b: "It breaks the requirement that the tag check uses git only, and it needs a token in a step that holds none"
+    recommended: "a"
+    reason: "The spec of the resolver forbids api.github.com and a token, and the same precondition already carries the trust in main."
+    predicted_answer: null
+    predicted_outcome: "The design names the precondition, and no slice changes a ruleset or a repo setting"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:43:03Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "Nothing in the cascade checks the precondition, so a lapse of the protection of the v1 branch of core is not seen by any test or job of this repo."
+    observed: null
+  - id: "q4"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T14:43:04Z"
+    question: "What do the warning of newest and the refusal of publish say for a core tag that is on neither branch?"
+    options:
+      a: "The same words as today, for every repo"
+      b: "For core, words that also name the major branch that was tried"
+    cons:
+      b: "The callers must learn which branches were tried, which widens a security change to three more places and two more test files"
+    recommended: "a"
+    reason: "The three callers keep their behaviour, so the change stays inside one function. The words stay true: such a tag is not on main."
+    predicted_answer: null
+    predicted_outcome: "No existing test of the warning or of the refusal changes"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:43:04Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "A reader of the warning for a core v1 tag on neither branch sees only the word main and may think that the major branch was not tried."
+    observed: null
+  - id: "q5"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T14:43:04Z"
+    question: "What does the change leave out?"
+    options:
+      a: "The hand-written core major in the wiring scripts and in the live check, and release branches of any repo"
+      b: "Nothing: the wiring scripts and the live check learn the v1 pin of core in this change too"
+    cons:
+      b: "It mixes the trust rule with the wiring maps, whose callers pin this repo by commit and need a rollout"
+    recommended: "a"
+    reason: "The pin of the receivers moves to core v1 in a later change of the V1 road, and that change owns the wiring maps. Release branches have their own automation still to come."
+    predicted_answer: null
+    predicted_outcome: "The proposal names both as out of scope, and no file under wiring/ changes except test files"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:43:04Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q6"
+    type: "decision"
+    phase: "idea"
+    scope: "flow"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-12T14:43:17Z"
+    question: "Does the change deliver a line of an enhancement in the store opm-enhancements?"
+    options:
+      a: "No: the proposal says None"
+      b: "Yes: a line of an entry"
+    cons:
+      b: "No entry of the store holds a task for this rule"
+    recommended: "a"
+    reason: "The session of the V1 road that started this run set it: the rule is a decision of that road, and no entry of the store lists this work."
+    predicted_answer: null
+    predicted_outcome: "The Enhancement section of the proposal holds the one word None"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:43:17Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q7"
+    type: "decision"
+    phase: "idea"
+    scope: "flow"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-12T14:43:17Z"
+    question: "Which tracker issue does the change belong to?"
+    options:
+      a: "Issue 38 of open-platform-model/.github, the public tracker of the V1 road"
+      b: "A new issue for this change alone"
+    cons:
+      b: "The road already has one tracker, and a second issue splits it"
+    recommended: "a"
+    reason: "The session of the V1 road that started this run named it, and the owner approved the V1 plan that the issue tracks."
+    predicted_answer: null
+    predicted_outcome: "none"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:43:17Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q8"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T14:43:18Z"
+    question: "Where does the rule live?"
+    options:
+      a: "In that one function: it tries main, then for core the major branch, and its callers stay as they are"
+      b: "In each caller: newest and tag-on-main each ask a second time for core"
+    cons:
+      b: "Two copies of a trust rule can drift apart, and publish would trust what newest refuses"
+    recommended: "a"
+    reason: "One place decides which tags the cascade trusts, so newest, tag-on-main and publish cannot disagree."
+    predicted_answer: null
+    predicted_outcome: "The code change is in lib/release.sh and in the header comment of the resolver, and in no caller"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:43:18Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q9"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T14:43:18Z"
+    question: "How does the resolver learn that a tag is on the major branch?"
+    options:
+      a: "It fetches the one branch by its name into the same clone, then tests whether the commit of the tag is an ancestor of that branch"
+      b: "A second clone of core on the major branch"
+      c: "One clone of core with all its branches"
+    cons:
+      b: "A second clone doubles the transfer for every run that meets a v1 tag"
+      c: "Core holds about sixty branches, and a branch of any name would then sit in the clone that decides trust"
+    recommended: "a"
+    reason: "The check shows that the fetch works in the main-only clone, brings commits only, and fails with the words couldn't find remote ref for a branch that core does not hold."
+    predicted_answer: null
+    predicted_outcome: "The git log of a test shows one clone and one fetch of refs/heads/v1 for a core tag that is not on main"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:43:18Z"
+    thoughts: null
+    evidence: "evidence/01-git-branch-fetch"
+    leads_to: "none"
+    doubt: "A missing branch is told from a failed fetch by the words of git's error text, which a later git release could change, though the tag fetch already relies on the same words."
+    observed: null
+  - id: "q10"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q8"
+    replaces: null
+    asked: "2026-12-12T14:44:09Z"
+    question: "Where do the tests of the tag rule go?"
+    options:
+      a: "The resolver command line: the subcommands tag-on-main and newest of cascade-resolve.sh in the offline resolver suite. The git stand-in plays github.com and gains a fixture for a second branch. Catches: the exit code and the output for a core tag on its major branch, on neither branch, with no major branch and for another repo, the warning of newest, and which fetches ran. Misses: what real git and github.com answer to the fetch of a branch, which the runnable check showed once"
+    cons: null
+    recommended: "a"
+    reason: "It is the only seam that the repo tests the resolver at, and it is the interface that publish and the tasks of the receivers call."
+    predicted_answer: null
+    predicted_outcome: "Every new case is an expect or a check line in test/cases/newest.sh that runs cascade-resolve.sh"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:44:09Z"
+    thoughts: null
+    evidence: "evidence/01-git-branch-fetch"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q11"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q8"
+    replaces: null
+    asked: "2026-12-12T14:44:09Z"
+    question: "Where is the tag check of publish proven for a core pin?"
+    options:
+      a: "No new test at publish. The rule is proven through the row The resolver command line, and the existing publish cases of the wiring suite, unchanged, prove that publish passes on exit 0 and refuses on exit 3. Catches: a publish that stops obeying the resolver. Misses: a publish run with a real core pin"
+      b: "A new publish case with a core pin in the toy receiver"
+    cons:
+      b: "The toy receiver gets its pins from the pin mirror of a sandbox repo, so a core pin there needs a change of the wiring maps, which this change leaves out"
+    recommended: "a"
+    reason: "publish holds no rule of its own to test: it cannot tell core from another repo."
+    predicted_answer: null
+    predicted_outcome: "No file under wiring/test changes, and the wiring suite passes as it is"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:44:09Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The proof that publish accepts a core pin on its major branch rests on reading the code of publish, and no test runs publish with a core pin."
+    observed: null
+  - id: "q12"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q8"
+    replaces: null
+    asked: "2026-12-12T14:44:09Z"
+    question: "Do the subcommand tag-on-main and its exit codes keep their names and meanings?"
+    options:
+      a: "Yes: the same name, arguments and exit codes; exit 0 now means that the tag is accepted"
+      b: "A new name such as tag-accepted, with the old name kept as an alias"
+    cons:
+      b: "Two names for one check, and a rollout to the receivers"
+    recommended: "a"
+    reason: "The callers pin this repo by commit and call the subcommand by name, so a new name is a rollout to every receiver for no change in what they do."
+    predicted_answer: null
+    predicted_outcome: "The usage lines of the header keep the line of tag-on-main, and publish is not edited"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:44:09Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q13"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q9"
+    replaces: null
+    asked: "2026-12-12T14:44:10Z"
+    question: "What does a failed fetch of the major branch do?"
+    options:
+      a: "A branch that core does not hold means not accepted. Any other failure is retried like every git call of the resolver, four attempts in all with sleeps of 2, 4 and 8 seconds, and then ends the run with exit 1"
+    cons: null
+    recommended: "a"
+    reason: "The requirement The tag check uses git only says that a git failure after four attempts is exit 1 and never a guess."
+    predicted_answer: null
+    predicted_outcome: "A fixture that fails the branch fetch four times gives exit 1 and four fetch lines in the git log"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "openspec/specs/cascade-resolver/spec.md"
+      at: "2026-12-12T14:44:10Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q14"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q9"
+    replaces: null
+    asked: "2026-12-12T14:44:10Z"
+    question: "How often does one run fetch the major branch?"
+    options:
+      a: "At most once per run and branch: the answer, a missing branch included, is kept for the rest of the run"
+      b: "Once for each tag that is not on main"
+    cons:
+      b: "Up to ten fetches of one branch in one newest run"
+    recommended: "a"
+    reason: "The clone is kept for the run in the same way, and a branch does not need a second fetch within one run."
+    predicted_answer: null
+    predicted_outcome: "none"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:44:10Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q15"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q8"
+    replaces: null
+    asked: "2026-12-12T14:44:10Z"
+    question: "Do the function and its result keep their names inside the resolver?"
+    options:
+      a: "Yes: on_main and ONMAIN stay, and the comment of the function says that for core the answer also covers the major branch"
+      b: "New names that say accepted, in the function and in its two callers"
+    cons:
+      b: "A rename edits both callers for no change in behaviour"
+    recommended: "a"
+    reason: "The callers stay untouched, which keeps a security change in one place."
+    predicted_answer: null
+    predicted_outcome: "The diff of the build holds no line of lib/newest.sh"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:44:10Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q16"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q10"
+    replaces: null
+    asked: "2026-12-12T14:44:10Z"
+    question: "Which form does the fixture of a second branch take in the git stand-in?"
+    options:
+      a: "One file for each branch, named after the repo and the branch: when it is present the remote holds the branch, and its lines are the tags whose commit is on that branch and not on main. A marker beside it fails the fetch of that branch, counted like the other markers"
+      b: "Two files for each repo: a list of branches, and a list of pairs of a tag and a branch"
+    cons:
+      b: "Two files must agree with each other in every case that uses a branch"
+    recommended: "a"
+    reason: "It follows the form of the files that the stand-in already reads, where a line is a tag."
+    predicted_answer: null
+    predicted_outcome: "A case sets a core tag on v1 with one echo into one fixture file"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:44:10Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q17"
+    type: "decision"
+    phase: "idea"
+    scope: "slices"
+    kind: "choice"
+    status: "replaced"
+    opened_by: "q10"
+    replaces: null
+    asked: "2026-12-12T14:44:22Z"
+    question: "How is the change cut into slices?"
+    options:
+      a: "Three slices. The first is the tracer bullet: tag-on-main accepts a core tag on its major branch. The second adds the retries of the branch fetch and the exit 1 after four failures. The third adds tests only: the limits of the rule (neither branch, no major branch, another repo, main first) and newest"
+      b: "One slice with every scenario"
+      c: "A slice for each scenario"
+    cons:
+      b: "Tests that pass before the code would sit beside tests that must fail first, so the red check of the build could not tell them apart"
+      c: "Eight slices for one function, each with its own commits"
+    recommended: "a"
+    reason: "The first slice crosses every layer with one scenario. The limits and newest are true as soon as the first slice is built, so their tests cannot fail first and belong in a slice of tests only."
+    predicted_answer: null
+    predicted_outcome: "tasks.md holds three sections, and the third starts its Delivers line with the words Tests only"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:44:22Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q18"
+    type: "decision"
+    phase: "idea"
+    scope: "slices"
+    kind: "question"
+    status: "settled"
+    opened_by: "q10"
+    replaces: "q17"
+    asked: "2026-12-12T14:49:47Z"
+    question: "How is the change cut into slices?"
+    background: "The change touches three layers: the command line of the resolver, the one function that holds the rule, and git, which the stand-in plays in the tests. The rule itself is a few lines, and most of the tests guard its limits."
+    options:
+      a: "Three slices. The first is the tracer bullet: tag-on-main accepts a core tag on its major branch. The second adds the retries of the branch fetch and the exit 1 after four failures. The third adds tests only: the limits of the rule (neither branch, no major branch, a missing tag, another repo, main first) and newest"
+      b: "One slice with every scenario"
+      c: "A slice for each scenario"
+    pros:
+      a: "Each limit gets a test that is proven to fail when the new rule is broken"
+      b: "One tests commit and one code commit"
+      c: "The smallest steps"
+    cons:
+      a: "Three rounds of commits for one function"
+      b: "The tests of the limits would be written before the rule exists, so the check that each of them can fail could only break the old code, not the new rule"
+      c: "Ten slices for one function, each with its own commits"
+    recommended: "a"
+    reason: "The first slice crosses every layer with one scenario. The limits and newest hold as soon as the first slice is built, so their tests go in a slice of tests only, where each one is shown to fail when the new rule is broken."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: "a"
+    predicted_outcome: "tasks.md holds three sections, and the third starts its Delivers line with the words Tests only"
+    answer:
+      choice: "a"
+      text: null
+      why: "The first slice crosses every layer with one scenario. The limits and newest hold as soon as the first slice is built, so their tests go in a slice of tests only, where each one is shown to fail when the new rule is broken."
+      by: "agent"
+      rule: null
+      at: "2026-12-12T14:49:47Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null

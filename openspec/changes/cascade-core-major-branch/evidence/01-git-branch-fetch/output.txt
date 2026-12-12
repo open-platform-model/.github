@@ -1,0 +1,22 @@
+== offline: a local remote over file://
+clone: refs after the clone: refs/heads/main 
+tag v2.0.0 against main: exit 0
+tag v1.2.0 against main: exit 1
+branch v1 fetched: refs now: refs/heads/main refs/heads/v1 refs/tags/v1.2.0 refs/tags/v2.0.0 
+tag v1.2.0 against v1: exit 0
+tag v2.0.0 against v1: exit 1
+forged tag v1.9.9 against main: exit 1
+forged tag v1.9.9 against v1: exit 1
+fetch of the missing branch v97: exit 128, stderr: fatal: couldn't find remote ref refs/heads/v97 
+warning: This repository uses promisor remotes. Some objects may not be loaded.
+object types in the clone:       4 commit 
+== live: core on github.com
+clone: refs after the clone: refs/heads/main 
+tag v2.0.0-beta.4 against main: exit 0
+tag v1.1.0 against main: exit 1
+branch v1 fetched: refs now: refs/heads/main refs/heads/v1 refs/tags/v1.1.0 refs/tags/v2.0.0-beta.4 
+tag v1.1.0 against v1: exit 0
+tag v2.0.0-beta.4 against v1: exit 1
+fetch of the missing branch v97: exit 128, stderr: fatal: couldn't find remote ref refs/heads/v97 
+warning: This repository uses promisor remotes. Some objects may not be loaded.
+object types in the clone:     210 commit 
