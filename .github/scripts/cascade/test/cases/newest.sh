@@ -296,8 +296,9 @@ check "tag-on-main: one clone of core, the fetch of the tag and one fetch of ref
   [ "$(grep -c "^git clone " "$1")" = 1 ] && grep -qF "https://github.com/open-platform-model/core " "$1" &&
     [ "$(grep -c "^git fetch .*+refs/tags/v1.2.0:refs/tags/v1.2.0$" "$1")" = 1 ] &&
     [ "$(grep -c "^git fetch .*+refs/heads/v1:refs/heads/v1$" "$1")" = 1 ]' _ "$FX/git.log"
-# The fetch of the major branch is retried like every git call of the
-# resolver: four attempts in all, sleeping 2, 4 and 8 seconds between them.
+# The fetch of the major branch is retried like the remote tag list, the
+# clone and the tag fetch: four attempts in all, sleeping 2, 4 and 8 seconds
+# between them.
 new_fx
 echo v1.2.0 >"$FX/git/core.branch.v1"
 echo 1 >"$FX/git/core.branch.v1.fail"

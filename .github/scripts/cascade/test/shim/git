@@ -40,9 +40,13 @@ done
 # <repo>.clone.fail, <repo>.fetch.fail and <repo>.branch.<name>.fail fail
 # like an unreachable remote, with the counting of <repo>.refs.fail;
 # <repo>.fetch.fail fails tag fetches only, and <repo>.branch.<name>.fail
-# fails the fetch of the branch <name> only. A marker and its .used counter
-# are never read as the file of a branch. All log to git.log, and clone logs
-# its options, environment and the config real git would see like ls-remote.
+# fails the fetch of the branch <name> only. The tag fetch skips a marker and
+# its .used counter when it looks for the branch file that lists a tag. A
+# fixture must not use a branch whose name ends in .fail: the fetch of
+# <name>.fail would read the marker of <name> as its branch file (the
+# resolver never fetches such a branch, as the major is digits only). All log
+# to git.log, and clone logs its options, environment and the config real git
+# would see like ls-remote.
 shim_fail() { # shim_fail <marker file>: exit 0 when this call must fail
   local m="$1" n used=0
   [ -e "$m" ] || return 1
