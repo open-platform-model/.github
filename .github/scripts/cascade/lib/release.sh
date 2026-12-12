@@ -19,7 +19,7 @@ ls_remote_tags() {
 # git_isolated <dir> <git args...>: git in <dir> with no system, global or
 # environment config, no credential helper, no prompt, no background gc or
 # maintenance (a detached writer would race the scratch cleanup), and a
-# stalled transfer aborted after 60 seconds. ls-remote and the tag-on-main check run
+# stalled transfer aborted after 60 seconds. ls-remote and the tag check run
 # through it.
 git_isolated() {
   local d="$1"
@@ -90,16 +90,55 @@ tag_source() {
   esac
 }
 
+# tag_in_branch <dir> <repo> <tag> <branch>: sets INBRANCH to 1 when the
+# commit of the fetched tag is reachable from the local branch, else 0; a
+# status of the test other than 0 or 1 is exit 1.
+tag_in_branch() {
+  local dir="$1" repo="$2" tag="$3" branch="$4" rc=0
+  git_isolated "$dir" merge-base --is-ancestor "refs/tags/$tag^{commit}" "refs/heads/$branch" 2>"$WORK/git.err" || rc=$?
+  case "$rc" in
+    0) INBRANCH=1 ;;
+    1) INBRANCH=0 ;;
+    *) die "cannot compare the tag \`$tag\` of \`$repo\` with $branch: $(head -c 200 "$WORK/git.err")" ;;
+  esac
+}
+
+# Major branches already asked for in this run, by "<repo> <branch>": 1 when
+# fetched into the clone, 0 when the remote holds no such branch.
+declare -A ONMAIN_BRANCH=()
+
+# fetch_major_branch <dir> <repo> <branch>: makes the branch present in the
+# clone and sets HAVEBRANCH to 1, or to 0 when the remote holds no such
+# branch (git's "couldn't find remote ref"). Any other failure is exit 1 at
+# once. The answer is kept for the rest of the run, so a branch is fetched at
+# most once.
+fetch_major_branch() {
+  local dir="$1" repo="$2" branch="$3" key="$2 $3"
+  HAVEBRANCH="${ONMAIN_BRANCH[$key]:-}"
+  [ -z "$HAVEBRANCH" ] || return 0
+  if git_isolated "$dir" fetch --quiet --no-tags origin "+refs/heads/$branch:refs/heads/$branch" 2>"$WORK/git.err"; then
+    HAVEBRANCH=1
+  elif grep -qi "couldn't find remote ref" "$WORK/git.err"; then
+    HAVEBRANCH=0
+  else
+    die "cannot fetch the branch \`$branch\` of \`$repo\` to check its tags: $(head -c 200 "$WORK/git.err")"
+  fi
+  ONMAIN_BRANCH[$key]=$HAVEBRANCH
+}
+
 # on_main <repo> <tag>: sets ONMAIN to 1 when the tag exists and its commit
-# is reachable from the repo's main, else 0. The repo is cloned once per run,
-# bare and without trees (commits only), and each tag is fetched on its own;
-# a failed clone or fetch is retried like ls-remote (4 attempts in all), then
-# exit 1. A forged tag, made with the release App on a commit main never had,
-# is still served by the Go proxy and git; this keeps it from becoming a
-# cascade PR.
+# is reachable from an accepted branch of the repo, else 0. Main is tried
+# first, for every repo. For core only, a tag that is not on main is then
+# tried against the branch v<major of the tag> (v1.2.0 on v1); the major is
+# digits only, and a branch that core does not hold means not accepted. The
+# repo is cloned once per run, bare and without trees (commits only), and
+# each tag is fetched on its own; a failed clone or tag fetch is retried like
+# ls-remote (4 attempts in all), then exit 1. A forged tag, made with the
+# release App on a commit that no accepted branch ever had, is still served
+# by the Go proxy and git; this keeps it from becoming a cascade PR.
 declare -A ONMAIN_DIR=()
 on_main() {
-  local repo="$1" tag="$2" dir attempt rc delays=(2 4 8)
+  local repo="$1" tag="$2" dir attempt major delays=(2 4 8)
   need_tools git
   work_dir
   dir="${ONMAIN_DIR[$repo]:-}"
@@ -131,11 +170,17 @@ on_main() {
     "${CASCADE_SLEEP:-sleep}" "${delays[attempt - 1]}"
     attempt=$((attempt + 1))
   done
-  rc=0
-  git_isolated "$dir" merge-base --is-ancestor "refs/tags/$tag^{commit}" refs/heads/main 2>"$WORK/git.err" || rc=$?
-  case "$rc" in
-    0) ONMAIN=1 ;;
-    1) ONMAIN=0 ;;
-    *) die "cannot compare the tag \`$tag\` of \`$repo\` with main: $(head -c 200 "$WORK/git.err")" ;;
-  esac
+  tag_in_branch "$dir" "$repo" "$tag" main
+  ONMAIN=$INBRANCH
+  if [ "$ONMAIN" = 0 ] && [ "$repo" = core ]; then
+    major="${tag#v}"
+    major="${major%%.*}"
+    if [[ $tag == v* && $major =~ ^[0-9]+$ ]]; then
+      fetch_major_branch "$dir" "$repo" "v$major"
+      if [ "$HAVEBRANCH" = 1 ]; then
+        tag_in_branch "$dir" "$repo" "$tag" "v$major"
+        ONMAIN=$INBRANCH
+      fi
+    fi
+  fi
 }
