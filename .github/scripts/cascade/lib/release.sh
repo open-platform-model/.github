@@ -109,21 +109,29 @@ declare -A ONMAIN_BRANCH=()
 
 # fetch_major_branch <dir> <repo> <branch>: makes the branch present in the
 # clone and sets HAVEBRANCH to 1, or to 0 when the remote holds no such
-# branch (git's "couldn't find remote ref"). Any other failure is exit 1 at
-# once. The answer is kept for the rest of the run, so a branch is fetched at
-# most once.
+# branch (git's "couldn't find remote ref", not retried). Any other failure is
+# retried like the tag fetch (4 attempts in all, sleeping 2, 4 and 8 seconds),
+# then exit 1. The answer is kept for the rest of the run, so a branch is
+# fetched at most once.
 fetch_major_branch() {
-  local dir="$1" repo="$2" branch="$3" key="$2 $3"
+  local dir="$1" repo="$2" branch="$3" key="$2 $3" attempt=1 delays=(2 4 8)
   HAVEBRANCH="${ONMAIN_BRANCH[$key]:-}"
   [ -z "$HAVEBRANCH" ] || return 0
-  if git_isolated "$dir" fetch --quiet --no-tags origin "+refs/heads/$branch:refs/heads/$branch" 2>"$WORK/git.err"; then
-    HAVEBRANCH=1
-  elif grep -qi "couldn't find remote ref" "$WORK/git.err"; then
-    HAVEBRANCH=0
-  else
-    die "cannot fetch the branch \`$branch\` of \`$repo\` to check its tags: $(head -c 200 "$WORK/git.err")"
-  fi
-  ONMAIN_BRANCH[$key]=$HAVEBRANCH
+  until git_isolated "$dir" fetch --quiet --no-tags origin "+refs/heads/$branch:refs/heads/$branch" 2>"$WORK/git.err"; do
+    if grep -qi "couldn't find remote ref" "$WORK/git.err"; then
+      ONMAIN_BRANCH[$key]=0
+      HAVEBRANCH=0
+      return 0
+    fi
+    if [ "$attempt" -ge 4 ]; then
+      die "cannot fetch the branch \`$branch\` of \`$repo\` to check its tags (failed after 4 attempts: $(head -c 200 "$WORK/git.err"))"
+    fi
+    note "the fetch of the branch \`$branch\` from \`$repo\` failed; retrying in ${delays[attempt - 1]}s"
+    "${CASCADE_SLEEP:-sleep}" "${delays[attempt - 1]}"
+    attempt=$((attempt + 1))
+  done
+  HAVEBRANCH=1
+  ONMAIN_BRANCH[$key]=1
 }
 
 # on_main <repo> <tag>: sets ONMAIN to 1 when the tag exists and its commit
@@ -132,8 +140,8 @@ fetch_major_branch() {
 # tried against the branch v<major of the tag> (v1.2.0 on v1); the major is
 # digits only, and a branch that core does not hold means not accepted. The
 # repo is cloned once per run, bare and without trees (commits only), and
-# each tag is fetched on its own; a failed clone or tag fetch is retried like
-# ls-remote (4 attempts in all), then exit 1. A forged tag, made with the
+# each tag is fetched on its own; a failed clone, tag fetch or major branch
+# fetch is retried like ls-remote (4 attempts in all), then exit 1. A forged tag, made with the
 # release App on a commit that no accepted branch ever had, is still served
 # by the Go proxy and git; this keeps it from becoming a cascade PR.
 declare -A ONMAIN_DIR=()

@@ -16,9 +16,9 @@ Gates for every section (the repo's Validation Gates): `shellcheck` on every `*.
 
 ## 2. The fetch of the major branch is retried
 
-- [ ] 2.1 In the `git` stand-in, add the marker that fails the fetch of a branch, `git/<repo>.branch.<name>.fail`, counted like the other fail markers (always when empty, else for the first N calls). In `test/cases/newest.sh`, add the cases of the scenarios "One failed fetch of the major branch is retried" and "The fetch of the major branch fails four times", with a `check` on the four fetch lines of the branch in the git log and on the sleeps 2, 4 and 8 in the sleep log. Verify: both cases are listed by name in the output of `bash test/run.sh newest`.
-- [ ] 2.2 In `lib/release.sh`, retry a failed fetch of the major branch like the tag fetch: four attempts in all, the sleeps 2, 4 and 8 through `CASCADE_SLEEP`, a note on stderr for each retry, then exit 1 with a message that names the branch and the repo. A branch that core does not hold stays not accepted, with no retry. Verify: `bash test/run.sh` passes, both new cases included.
-- [ ] 2.3 Run every gate. Verify: all four are green.
+- [x] 2.1 In the `git` stand-in, add the marker that fails the fetch of a branch, `git/<repo>.branch.<name>.fail`, counted like the other fail markers (always when empty, else for the first N calls). In `test/cases/newest.sh`, add the cases of the scenarios "One failed fetch of the major branch is retried" and "The fetch of the major branch fails four times", with a `check` on the four fetch lines of the branch in the git log and on the sleeps 2, 4 and 8 in the sleep log. Verify: both cases are listed by name in the output of `bash test/run.sh newest`.
+- [x] 2.2 In `lib/release.sh`, retry a failed fetch of the major branch like the tag fetch: four attempts in all, the sleeps 2, 4 and 8 through `CASCADE_SLEEP`, a note on stderr for each retry, then exit 1 with a message that names the branch and the repo. A branch that core does not hold stays not accepted, with no retry. Verify: `bash test/run.sh` passes, both new cases included.
+- [x] 2.3 Run every gate. Verify: all four are green.
 
 ## 3. The limits of the rule, and newest
 
