@@ -31,9 +31,16 @@ done
 # +refs/tags/<t>:refs/tags/<t>` in it creates the tag on main, or on a commit
 # main never had when <t> is a line of $CASCADE_FIXTURE_DIR/git/<repo>.offmain,
 # or fails like a missing remote ref when <t> is a line of <repo>.missing.
+# A file <repo>.branch.<name> means the remote holds the branch <name>, and
+# each of its lines is a tag whose commit is on that branch and not on main:
+# a fetch of such a tag puts it on the branch's commit, a child of main made
+# once per clone. `fetch ... origin +refs/heads/<name>:refs/heads/<name>`
+# creates the branch on that commit when the file is present, and fails like
+# real git with "couldn't find remote ref refs/heads/<name>" when it is not.
 # <repo>.clone.fail and <repo>.fetch.fail fail like an unreachable remote,
-# with the counting of <repo>.refs.fail. Both log to git.log, and clone logs
-# its options, environment and the config real git would see like ls-remote.
+# with the counting of <repo>.refs.fail; <repo>.fetch.fail fails tag fetches
+# only. All log to git.log, and clone logs its options, environment and the
+# config real git would see like ls-remote.
 shim_fail() { # shim_fail <marker file>: exit 0 when this call must fail
   local m="$1" n used=0
   [ -e "$m" ] || return 1
@@ -75,15 +82,50 @@ if [ "${1:-}" = clone ] || { [ "${1:-}" = fetch ] && [ -n "$cdir" ] && [ -f "$cd
   fi
   d="$cdir"
   repo=$(cat "$d/cascade-shim-repo")
-  if shim_fail "$dir/git/$repo.fetch.fail"; then echo "fatal: unable to access 'https://github.com/open-platform-model/$repo'" >&2; exit 128; fi
   spec="${args[${#args[@]} - 1]:-}"
+  # branch_commit <name>: the commit of the branch <name> in this clone, a
+  # child of main, made on first use and kept in a file of the clone so that
+  # the tag fetch and the branch fetch agree in either order.
+  branch_commit() {
+    local m="$d/cascade-shim-branch.$1" t c
+    if [ ! -f "$m" ]; then
+      t=$("$real" -C "$d" mktree </dev/null) || return 1
+      c=$("$real" -C "$d" commit-tree "$t" -p refs/heads/main -m "branch $1" </dev/null) || return 1
+      printf '%s\n' "$c" >"$m"
+    fi
+    cat "$m"
+  }
+  case "$spec" in
+    +refs/heads/*)
+      name="${spec#+refs/heads/}"
+      name="${name%%:*}"
+      if [ ! -f "$dir/git/$repo.branch.$name" ]; then
+        echo "fatal: couldn't find remote ref refs/heads/$name" >&2
+        exit 128
+      fi
+      c=$(branch_commit "$name") || exit 128
+      "$real" -C "$d" update-ref "refs/heads/$name" "$c" || exit 128
+      exit 0
+      ;;
+  esac
+  if shim_fail "$dir/git/$repo.fetch.fail"; then echo "fatal: unable to access 'https://github.com/open-platform-model/$repo'" >&2; exit 128; fi
   tag="${spec#+refs/tags/}"
   tag="${tag%%:*}"
   if [ -f "$dir/git/$repo.missing" ] && grep -qxF -- "$tag" "$dir/git/$repo.missing"; then
     echo "fatal: couldn't find remote ref refs/tags/$tag" >&2
     exit 128
   fi
-  if [ -f "$dir/git/$repo.offmain" ] && grep -qxF -- "$tag" "$dir/git/$repo.offmain"; then
+  bname=""
+  for f in "$dir/git/$repo".branch.*; do
+    [ -f "$f" ] || continue
+    if grep -qxF -- "$tag" "$f"; then
+      bname="${f#"$dir/git/$repo.branch."}"
+      break
+    fi
+  done
+  if [ -n "$bname" ]; then
+    c=$(branch_commit "$bname") || exit 128
+  elif [ -f "$dir/git/$repo.offmain" ] && grep -qxF -- "$tag" "$dir/git/$repo.offmain"; then
     tree=$("$real" -C "$d" mktree </dev/null)
     c=$("$real" -C "$d" commit-tree "$tree" -m "forged $tag" </dev/null)
   else

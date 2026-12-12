@@ -287,6 +287,16 @@ check "tag-on-main: no clone for it" bash -c '! grep -q "^git clone" "$1/git.log
 expect "tag-on-main: a malformed version is usage" 2 "" "is not a v-prefixed SemVer version" -- "$R" tag-on-main "$LIB" 1.2
 expect "tag-on-main: one argument is usage" 2 "" -- "$R" tag-on-main "$LIB"
 
+# A core tag is also accepted on the branch named after its major: core keeps
+# its v1 line on the branch v1, so the tag v1.2.0 there is not on main.
+new_fx
+echo v1.2.0 >"$FX/git/core.branch.v1"
+expect "tag-on-main: a core tag on its major branch" 0 "" -- "$R" tag-on-main opmodel.dev/core@v1 v1.2.0
+check "tag-on-main: one clone of core, the fetch of the tag and one fetch of refs/heads/v1" bash -c '
+  [ "$(grep -c "^git clone " "$1")" = 1 ] && grep -qF "https://github.com/open-platform-model/core " "$1" &&
+    [ "$(grep -c "^git fetch .*+refs/tags/v1.2.0:refs/tags/v1.2.0$" "$1")" = 1 ] &&
+    [ "$(grep -c "^git fetch .*+refs/heads/v1:refs/heads/v1$" "$1")" = 1 ]' _ "$FX/git.log"
+
 # --- holds --------------------------------------------------------------------------
 new_fx
 fx_body "$PROXY/$LIB/@v/list" "$FIXTURES/goproxy/library.list"
