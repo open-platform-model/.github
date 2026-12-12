@@ -37,17 +37,33 @@ anywhere but GHCR's own anonymous pull token to `ghcr.io`, and it never calls `a
 
 ## Tags must be on main
 
-`newest` proposes only a version whose release tag is on its repo's `main`. This holds for every pin
-whose versions are tags of an org repo: the Go modules of org repos, `release`, `opm-cli`, and the
-CUE modules whose tags an org repo makes (core, the opm catalog and the opm-controller module). A tag made
-on a commit that `main` never had (the release App can create one) is still served by the Go proxy
-and listed by git. So `newest` clones the repo once per run, bare and without trees, fetches each
-probed tag and skips, with a warning, one whose commit is not an ancestor of `main`.
+`newest` proposes only a version whose release tag is on its repo's `main`; for core, the branch of
+the tag's major also counts (see below). This holds for every pin whose versions are tags of an org
+repo: the Go modules of org repos, `release`, `opm-cli`, and the CUE modules whose tags an org repo
+makes (core, the opm catalog and the opm-controller module). A tag made on a commit that `main`
+never had (the release App can create one) is still served by the Go proxy and listed by git. So
+`newest` clones the repo once per run, bare and without trees, fetches each probed tag and skips,
+with a warning, one whose commit is on no accepted branch: `main`, or for core also its major branch.
 
-`tag-on-main <pin-key> <v>` answers the same for one version: exit 0 on `main` or when there is no
-tag to check, 3 when not. The receive publish script runs it on every pin that the new tip moves,
+**Core also accepts its major branch.** A core tag is also accepted when its commit is an ancestor of
+the branch named `v` and the major of the tag: the tag `v1.2.0` on the branch `v1`. `main` is tried
+first, and the branch is fetched only for a core tag that is not on `main`. The major is digits only.
+A major branch that core does not hold means the tag is not accepted, and it is no error. A failed
+fetch of the major branch is retried like the remote tag list, the clone and the tag fetch (4
+attempts in all), then ends with exit 1. Every other repo keeps the main-only rule, and no other
+branch of it is fetched.
+
+`tag-on-main <pin-key> <v>` answers the same for one version: exit 0 when the tag is on `main` (for
+core, or on its major branch) or when there is no tag to check, 3 when the tag is missing or on no
+accepted branch. The receive publish script runs it on every pin that the new tip moves,
 because the compute step reaches `newest` only through repo code. Release branches (`release/*`) are
 not accepted yet. The release-branch automation extends this check when it lands.
+
+**Precondition.** The trust in a core tag on a major branch rests on the same two facts as for
+`main`: the branch takes only reviewed pull requests, and only the release App makes a tag. So each
+branch of core named `v` and a number must be protected like `main` and admitted to the release
+Environment of core. Both are GitHub settings of the owner. The resolver does not check them,
+because it reads GitHub with git only and holds no token.
 
 ## The stub
 

@@ -287,6 +287,84 @@ check "tag-on-main: no clone for it" bash -c '! grep -q "^git clone" "$1/git.log
 expect "tag-on-main: a malformed version is usage" 2 "" "is not a v-prefixed SemVer version" -- "$R" tag-on-main "$LIB" 1.2
 expect "tag-on-main: one argument is usage" 2 "" -- "$R" tag-on-main "$LIB"
 
+# A core tag is also accepted on the branch named after its major: core keeps
+# its v1 line on the branch v1, so the tag v1.2.0 there is not on main.
+new_fx
+echo v1.2.0 >"$FX/git/core.branch.v1"
+expect "tag-on-main: a core tag on its major branch" 0 "" -- "$R" tag-on-main opmodel.dev/core@v1 v1.2.0
+check "tag-on-main: one clone of core, the fetch of the tag and one fetch of refs/heads/v1" bash -c '
+  [ "$(grep -c "^git clone " "$1")" = 1 ] && grep -qF "https://github.com/open-platform-model/core " "$1" &&
+    [ "$(grep -c "^git fetch .*+refs/tags/v1.2.0:refs/tags/v1.2.0$" "$1")" = 1 ] &&
+    [ "$(grep -c "^git fetch .*+refs/heads/v1:refs/heads/v1$" "$1")" = 1 ]' _ "$FX/git.log"
+# The fetch of the major branch is retried like the remote tag list, the
+# clone and the tag fetch: four attempts in all, sleeping 2, 4 and 8 seconds
+# between them.
+new_fx
+echo v1.2.0 >"$FX/git/core.branch.v1"
+echo 1 >"$FX/git/core.branch.v1.fail"
+expect "tag-on-main: one failed fetch of core's branch v1 is retried" 0 "" -- "$R" tag-on-main opmodel.dev/core@v1 v1.2.0
+check "tag-on-main: the branch v1 was fetched twice, sleeping 2s once" bash -c '
+  [ "$(grep -c "^git fetch .*+refs/heads/v1:refs/heads/v1$" "$1/git.log")" = 2 ] && [ "$(cat "$1/sleep.log")" = 2 ]' _ "$FX"
+new_fx
+echo v1.2.0 >"$FX/git/core.branch.v1"
+: >"$FX/git/core.branch.v1.fail"
+expect "tag-on-main: a fetch of core's branch v1 failing four times is exit 1" 1 "" "after 4 attempts" -- \
+  "$R" tag-on-main opmodel.dev/core@v1 v1.2.0
+check "tag-on-main: the branch v1 was fetched 4 times, sleeping 2, 4 and 8" bash -c '
+  [ "$(grep -c "^git fetch .*+refs/heads/v1:refs/heads/v1$" "$1/git.log")" = 4 ] && [ "$(cat "$1/sleep.log")" = $'"'"'2\n4\n8'"'"' ]' _ "$FX"
+
+# The limits of the rule. Main is tried first, so a core tag on main costs no
+# fetch of a branch; a missing tag fetches no branch either; any other repo
+# has main as its only accepted branch. git.log holds every fetch the
+# stand-in saw, a failed one included, so "no refs/heads/" means none was tried.
+new_fx
+expect "tag-on-main: a core tag on main" 0 "" -- "$R" tag-on-main opmodel.dev/core@v2 v2.0.0-beta.2
+check "tag-on-main: a core tag on main fetches no branch" bash -c '
+  grep -q "^git fetch .*+refs/tags/v2.0.0-beta.2:refs/tags/v2.0.0-beta.2$" "$1" && ! grep -qF "refs/heads/" "$1"' _ "$FX/git.log"
+new_fx
+echo v1.2.0 >"$FX/git/core.branch.v1"
+echo v1.3.0 >"$FX/git/core.offmain"
+expect "tag-on-main: a core tag on neither main nor its major branch" 3 "" -- "$R" tag-on-main opmodel.dev/core@v1 v1.3.0
+check "tag-on-main: a core tag on neither branch was tried against refs/heads/v1" \
+  grep -q "^git fetch .*+refs/heads/v1:refs/heads/v1$" "$FX/git.log"
+new_fx
+echo v0.7.0 >"$FX/git/core.offmain"
+expect "tag-on-main: a core tag off main when core holds no branch of its major" 3 "" -- \
+  "$R" tag-on-main opmodel.dev/core@v0 v0.7.0
+new_fx
+echo v1.2.0 >"$FX/git/core.branch.v1"
+echo v1.4.0 >"$FX/git/core.missing"
+expect "tag-on-main: a core tag that does not exist" 3 "" -- "$R" tag-on-main opmodel.dev/core@v1 v1.4.0
+check "tag-on-main: a core tag that does not exist fetches no branch" bash -c '
+  grep -q "^git fetch .*+refs/tags/v1.4.0:refs/tags/v1.4.0$" "$1" && ! grep -qF "refs/heads/" "$1"' _ "$FX/git.log"
+new_fx
+echo v1.2.0 >"$FX/git/library.branch.v1"
+expect "tag-on-main: a library tag on its branch v1 and not on main" 3 "" -- "$R" tag-on-main "$LIB" v1.2.0
+check "tag-on-main: a library tag off main fetches no branch" bash -c '
+  grep -q "^git fetch .*+refs/tags/v1.2.0:refs/tags/v1.2.0$" "$1" && ! grep -qF "refs/heads/" "$1"' _ "$FX/git.log"
+
+# newest applies the same rule to each published core candidate.
+new_fx
+fx_ghcr "$CORE_REPO" v1.1.0 v1.2.0
+fx_published_cue "$CORE_REPO" v1.2.0
+echo v1.2.0 >"$FX/git/core.branch.v1"
+: >"$FX/warnings"
+expect "cue: a core candidate on its major branch is the answer" 0 v1.2.0 -- \
+  env CASCADE_WARNINGS="$FX/warnings" "$R" newest cue opmodel.dev/core@v1 --current v1.1.0
+check "cue: a core candidate on its major branch writes no warning" \
+  bash -c '[[ $1 != *"warning:"* ]] && test ! -s "$2"' _ "$ERR" "$FX/warnings"
+new_fx
+fx_ghcr "$CORE_REPO" v1.1.0 v1.2.0 v1.3.0
+fx_published_cue "$CORE_REPO" v1.2.0 v1.3.0
+echo v1.2.0 >"$FX/git/core.branch.v1"
+echo v1.3.0 >"$FX/git/core.offmain"
+: >"$FX/warnings"
+expect "cue: a core candidate on neither branch is skipped for the one on v1" 0 v1.2.0 \
+  "cascade-resolve: warning: \`v1.3.0\` is published but its tag is not on \`core\` main; skipped" -- \
+  env CASCADE_WARNINGS="$FX/warnings" "$R" newest cue opmodel.dev/core@v1 --current v1.1.0
+check "cue: the warning for a core candidate on neither branch is keyed by the pin" \
+  grep -qxF $'opmodel.dev/core@v1\t`v1.3.0` is published but its tag is not on `core` main; skipped' "$FX/warnings"
+
 # --- holds --------------------------------------------------------------------------
 new_fx
 fx_body "$PROXY/$LIB/@v/list" "$FIXTURES/goproxy/library.list"

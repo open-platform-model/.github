@@ -47,8 +47,8 @@ newest_in_major() {
 # probe_first <limit> <version>...: sets FOUND to the first published one of
 # at most <limit> versions, and PROBED to how many were checked. For a pin
 # whose versions are tags of an org repo (tag_source), a published version
-# counts only when its tag is on that repo's main; any other is skipped with
-# a warning.
+# counts only when its tag is on that repo's main (for core, or on the branch
+# named v and the tag's major); any other is skipped with a warning.
 probe_first() {
   local limit="$1" v src="" prefix=""
   shift
