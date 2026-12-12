@@ -37,7 +37,8 @@ anywhere but GHCR's own anonymous pull token to `ghcr.io`, and it never calls `a
 
 ## Tags must be on main
 
-`newest` proposes only a version whose release tag is on its repo's `main`. This holds for every pin
+`newest` proposes only a version whose release tag is on its repo's `main`; for core, the branch of
+the tag's major also counts (see below). This holds for every pin
 whose versions are tags of an org repo: the Go modules of org repos, `release`, `opm-cli`, and the
 CUE modules whose tags an org repo makes (core, the opm catalog and the opm-controller module). A tag made
 on a commit that `main` never had (the release App can create one) is still served by the Go proxy

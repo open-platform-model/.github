@@ -36,7 +36,8 @@
 # and labels itself, with the resolver and the .github mirror of the
 # receiver's pins.sh and classes (pins.sh here, lib.sh), in a scratch
 # worktree of the new tip under CASCADE_T: compute's body.md and titles are
-# hints only. Every moved pin's release tag must be on its repo's main.
+# hints only. Every moved pin's release tag must be on its repo's main (for
+# core, or on the branch named v and the tag's major).
 #
 # verify writes publish=true to GITHUB_OUTPUT, or publish=false (exit 0) when
 # the dry-run input is true or the cascade PR got deps-cascade:hold since
@@ -217,7 +218,8 @@ mirror_pins() {
 }
 
 # check_tags_on_main: every pin the new tip moves (or adds) to a version that
-# is a release tag of an org repo has that tag on the repo's main, checked
+# is a release tag of an org repo has that tag on the repo's main (for core,
+# or on the branch named v and the tag's major), checked
 # here with the resolver's tag-on-main (an anonymous, tree-less clone), not
 # taken from compute, which ran repo code.
 check_tags_on_main() {
