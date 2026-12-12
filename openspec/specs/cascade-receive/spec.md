@@ -561,7 +561,7 @@ When a `push` does not contain the old tip and `origin/main..old` holds a commit
 
 ### Requirement: Publish checks the tag of each moved pin
 
-For `push` and `recreate`, and for every pin whose version differs between the merge base and the new tip (read with the `.github` pin mirror), `publish` SHALL run the resolver's `tag-on-main` itself and SHALL refuse when the tag is not on its repo's `main` or the check fails, so a forged tag is refused even when `compute` skipped the resolver.
+For `push` and `recreate`, and for every pin whose version differs between the merge base and the new tip (read with the `.github` pin mirror), `publish` SHALL run the resolver's `tag-on-main` itself and SHALL refuse when `tag-on-main` answers that the tag is not accepted (exit 3) or the check fails, so a forged tag is refused even when `compute` skipped the resolver. The resolver alone decides which tags are accepted.
 
 #### Scenario: A pin moved to a forged tag
 
