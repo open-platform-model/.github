@@ -1,0 +1,20 @@
+PASS map: expect pair for a core tag of major 1
+PASS map: expect pair for a core tag of major 2
+PASS map: a core tag with no major has no pair
+PASS map: changelog source of core at major 1
+PASS map: changelog source of core at major 2
+PASS map: changelog source of core at a later major
+PASS map: a core path with no major has no changelog source
+PASS payload: a core 1 tag reaches the catalog with a pair of major 1
+PASS payload: a core 2 tag keeps its pair of major 2
+PASS payload: the last tag gives the major
+PASS mirror: catalog_opm on core 1
+PASS mirror: the catalog's own reader prints the same rows (worktree and commit)
+PASS mirror: the recorded sha256 of the catalog's pins.sh is the reader of the suite
+PASS mirror: a catalog tree on core 2 has no core row
+PASS mirror: the catalog's own reader agrees on a core 2 tree
+PASS mirror: a malformed core version fails in both readers
+PASS labels: a breaking core release inside major 1 counts for a pin of core at major 1
+PASS labels: breaking core releases outside the range do not count, another major included
+PASS labels: a pin of core at major 2 keeps its breaking check
+19 passed, 0 failed

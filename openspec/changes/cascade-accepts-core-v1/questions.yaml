@@ -1,0 +1,833 @@
+idea: "The release cascade accepts core at major 1: the expected version of a core release names the major of its tag, the breaking check reads core's changelog for a pin on major 1, and the copy and the hashes of the catalog's cascade files follow the catalog's move to core 1.2.0"
+idea_history: []
+claims:
+  - id: "c1"
+    claim: "The copy of the catalog's pin reader in the wiring library holds the key of core at major 2 and prints no core row for a catalog tree on core 1"
+    mark: true
+    source: ".github/scripts/cascade/wiring/lib.sh:341"
+    read_at: "70abeb0"
+  - id: "c2"
+    claim: "The stored sha256 of the catalog's pins.sh and cascade.sh after its move are the two values that the catalog plan gives, and classes is unchanged"
+    mark: true
+    source: "evidence/01-core-major-trial"
+    read_at: "70abeb0"
+  - id: "c3"
+    claim: "The changelog source of the breaking check knows core only at major 2"
+    mark: true
+    source: ".github/scripts/cascade/wiring/lib.sh:176"
+    read_at: "70abeb0"
+  - id: "c4"
+    claim: "The expected pair of a core release always names core at major 2, whatever the tag"
+    mark: true
+    source: ".github/scripts/cascade/wiring/lib.sh:165"
+    read_at: "70abeb0"
+  - id: "c5"
+    claim: "The expected pair is computed in the sender's notify job, at the commit of the org workflows that the sender pins"
+    mark: false
+    source: ".github/scripts/cascade/wiring/lib.sh:613"
+    read_at: "70abeb0"
+  - id: "c6"
+    claim: "While the stored hashes differ from the catalog's main, publish refuses every push and recreate plan of the catalog, and the daily drift workflow fails"
+    mark: false
+    source: ".github/scripts/cascade/wiring/receive-publish.sh:155"
+    read_at: "70abeb0"
+  - id: "c7"
+    claim: "A change of the wiring library needs a canary by the pin rule, because both cascade actions read it"
+    mark: true
+    source: "references/cascade-pinning.md:92"
+    read_at: "70abeb0"
+  - id: "c8"
+    claim: "No other code of the cascade fixes core at major 2 beyond the four places of the catalog plan and their tests"
+    mark: false
+    source: ".github/scripts/cascade/wiring/lib.sh:368"
+    read_at: "70abeb0"
+  - id: "c9"
+    claim: "The expected pair is built by the receiver, in the payload check of compute and of publish, at the commit of the org workflows that the receiver pins; the notify job of a sender sends only the source and the tags"
+    mark: true
+    source: ".github/scripts/cascade/wiring/notify.sh:76"
+    read_at: "70abeb0"
+  - id: "c10"
+    claim: "Publish compares the receiver's main with the table of the commit that the receiver pins, so a merge here changes no publish until a receiver moves its pin; the daily drift check reads the table of main of this repo"
+    mark: true
+    source: ".github/scripts/cascade/wiring/mirror-drift.sh:35"
+    read_at: "70abeb0"
+  - id: "c11"
+    claim: "The copies of the pin readers of library, the controller and the cli also hold the key of core at major 2, and the weekly live check of the resolver asks for core at major 2"
+    mark: true
+    source: ".github/scripts/cascade/wiring/lib.sh:402"
+    read_at: "70abeb0"
+  - id: "c12"
+    claim: "The resolver's own map from a pin key to a repo reads core at any major"
+    mark: true
+    source: ".github/scripts/cascade/lib/release.sh:78"
+    read_at: "70abeb0"
+  - id: "c13"
+    claim: "Every receiver pins the org workflows at 70abeb0 and runs live, and both branches of core pin the same commit"
+    mark: true
+    source: "evidence/01-core-major-trial"
+    read_at: "70abeb0"
+  - id: "c14"
+    claim: "With the trial edit the new cases pass and the same cases fail on the unchanged code; one existing case of the suite fails, the catalog row of the pin mirror cases"
+    mark: true
+    source: "evidence/01-core-major-trial"
+    read_at: "70abeb0"
+  - id: "c15"
+    claim: "The spec cascade-receive holds the requirements on the expected pair, the labels of the breaking check and the mirrors, and none of them names the major of core"
+    mark: true
+    source: "openspec/specs/cascade-receive/spec.md:246"
+    read_at: "70abeb0"
+  - id: "c16"
+    claim: "One pull request is open in this repo, a Dependabot bump of an action in two workflow files, and no change folder is active"
+    mark: true
+    source: "evidence/01-core-major-trial"
+    read_at: "70abeb0"
+  - id: "c17"
+    claim: "The requirement 'A valid payload sets the cascade variables' holds one scenario today, on a release of the renamed repo that reaches cli, and its text names no major of core"
+    mark: true
+    source: "openspec/specs/cascade-receive/spec.md:244"
+    read_at: "70abeb0"
+  - id: "c18"
+    claim: "The requirement 'The breaking check covers the whole range' holds one scenario today, on an API error, and says that pins of third-party modules are ignored"
+    mark: true
+    source: "openspec/specs/cascade-receive/spec.md:344"
+    read_at: "70abeb0"
+  - id: "c19"
+    claim: "The requirement 'The mirrored pins report matches the receiver's' holds one scenario today, Same rows, and names no receiver"
+    mark: true
+    source: "openspec/specs/cascade-receive/spec.md:640"
+    read_at: "70abeb0"
+critical:
+  - behaviour: "A valid payload sets the cascade variables"
+    criterion: "security"
+    why: "The pair carries text of a payload from outside into the task of the repo and from there into the resolver."
+    by: "agent"
+    at: "2026-12-12T23:37:09Z"
+    dropped_by: null
+    dropped_why: null
+    dropped_at: null
+  - behaviour: "The mirrored pins report matches the receiver's"
+    criterion: "security"
+    why: "Publish names and checks only the pins that the copy reports, so a copy that misses core lets a moved core pin pass with no tag check and no breaking label."
+    by: "agent"
+    at: "2026-12-12T23:37:10Z"
+    dropped_by: null
+    dropped_why: null
+    dropped_at: null
+  - behaviour: "The wiring suite holds the catalog's mirrored files"
+    criterion: "security"
+    why: "The recorded sha256 decide when publish refuses to push for a repo whose cascade files changed, so a wrong value opens or blocks that check."
+    by: "agent"
+    at: "2026-12-12T23:37:10Z"
+    dropped_by: null
+    dropped_why: null
+    dropped_at: null
+entries:
+  - id: "q1"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "question"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-12T23:36:05Z"
+    question: "Does the release cascade accept core at major 1, and when?"
+    background: "Every repo pins core on module major 2 today. Core 1.2.0 is released on module major 1, and the road to version 1 of the tools moves the catalog, library, the controller and the cli to it, one after the other. The cascade code of this repo names core at major 2 in fixed places."
+    options:
+      a: "Yes, as a step of stage 3 of the road: the cascade accepts core at major 1 before the first repo moves, and the copy of each repo's cascade files follows that repo's move"
+      b: "No: each repo moves its core pin by hand until version 2 of the tools"
+    pros:
+      a: "A core 1 release reaches a moved repo with its expected version, its breaking check and a pin report that names core"
+      b: "No change of the cascade code"
+    cons:
+      a: "One change here before the catalog moves, and a small one with each later move"
+      b: "The bot names no core pin for a moved repo, so publish checks no core tag and adds no breaking label for it"
+    recommended: "a"
+    reason: "The owner decided it in the approved road."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: "a"
+    predicted_outcome: "The wiring suite holds cases for a core tag of major 1, and the catalog's move pins the commit of this change"
+    answer:
+      choice: "a"
+      text: null
+      why: "The approved road of 2026-12-12, stage 3, step 3: 'The cascade wiring accepts core version 1.' And below the steps: 'After each move, the cascade mirror of that repo is refreshed in the org workflow repo.'"
+      by: "owner"
+      rule: null
+      at: "2026-12-12T23:36:05Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null
+  - id: "q2"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T23:36:05Z"
+    question: "What does this change hold, and what stays out of it?"
+    options:
+      a: "Two rules that hold for every receiver (the expected pair of a core release names the major of its tag; the breaking check reads core's releases for a pin of core at any major), the copy of the catalog's pin reader with the recorded sha256 of its files after its move, the tests, and a written list of what the partner change of a later move holds"
+      b: "The same, and the copies and the sha256 of library, the controller and the cli now"
+      c: "One copy of each pin reader that accepts core at both majors, so that no later move needs a change here"
+    cons:
+      b: "The plans of those three moves do not exist, so the bytes of their files are not fixed, and the daily drift check would be red for three more repos until each has moved"
+      c: "A copy that prints a core row where the repo's own reader prints none breaks the rule that both report the same rows, and the recorded sha256 must change with each repo's files anyway, so no later change is saved"
+    recommended: "a"
+    reason: "The two rules are the same for every repo and are needed once. The copy and the sha256 of a repo can only follow the files that the repo's own move fixes, and the security text of this repo asks for the matching change here with each change of those files."
+    predicted_answer: null
+    predicted_outcome: "One pull request with two slices; the later partner changes touch only the copy, the table and the copies of the suite"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:05Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q3"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T23:36:06Z"
+    question: "What changes for a repo that is still on core 2?"
+    options:
+      a: "Nothing until it moves its pin of the org workflows. After that, a core 2 tag gives the same expected pair as today, byte for byte. A core 1 tag gives a pair that the repo does not look up, so its task passes no expected version, where today it passes one that the resolver ignores with a note. The pins that move are the same in both cases"
+    cons: null
+    recommended: "a"
+    reason: "Each repo runs the cascade code of the commit that it pins, and the pair of a core 2 tag is built as before. The expected version is a hint: the resolver ignores one of another major today."
+    predicted_answer: null
+    predicted_outcome: "The existing case of the suite for the pair of a core 2 tag passes unchanged"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:06Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q4"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T23:36:06Z"
+    question: "Which title type does the pull request take?"
+    options:
+      a: "feat(cascade): the change is new behaviour that other repos call, and nothing in this repo releases"
+    cons: null
+    recommended: "a"
+    reason: "The guide of the repo: the type is descriptive, feat for behaviour other repos call, and cascade is a scope in use."
+    predicted_answer: null
+    predicted_outcome: "The title is feat(cascade): accept core at major 1"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "AGENTS.md"
+      at: "2026-12-12T23:36:06Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q5"
+    type: "decision"
+    phase: "idea"
+    scope: "flow"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-12T23:36:06Z"
+    question: "Does this change deliver a task line of an enhancement entry?"
+    options:
+      a: "No: it is a step of the road to version 1, which the tracker issue holds"
+    cons: null
+    recommended: "a"
+    reason: "No entry of the enhancement store names this step."
+    predicted_answer: null
+    predicted_outcome: "none"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:06Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q6"
+    type: "decision"
+    phase: "idea"
+    scope: "flow"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-12T23:36:06Z"
+    question: "Which issue tracks this change?"
+    options:
+      a: "open-platform-model/.github#38, the tracker of the road to version 1"
+    cons: null
+    recommended: "a"
+    reason: "The session of the road named it."
+    predicted_answer: null
+    predicted_outcome: "none"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:06Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q7"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:36:34Z"
+    question: "Which parts does the change have?"
+    options:
+      a: "Four parts in the wiring library and its suite: the expected pair, the breaking check of a core pin, the catalog's pin mirror, and the recorded files of the catalog with their copies in the suite. No workflow, no action file and no resolver file changes"
+    cons: null
+    recommended: "a"
+    reason: "Every fixed place of core at major 2 that a move of the catalog meets is in the wiring library. The resolver reads core at any major already, and its live check of core 2 stays true while core 2 is released."
+    predicted_answer: null
+    predicted_outcome: "The diff holds wiring/lib.sh, the case files of the wiring suite, the copies of the catalog's three files and one reference file"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:34Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q8"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:36:34Z"
+    question: "Where do the tests of the expected pair go?"
+    options:
+      a: "The pair function and the payload check of the wiring library, called in a shell that sources it, as the map cases and the payload cases of the suite do"
+    cons: null
+    recommended: "a"
+    reason: "The repo tests every map and the payload check at this one seam. Catches: the major of the tag in the pair, the last tag of a payload, the unchanged pair of a core 2 tag, a tag with no major. Misses: that a repo's own task looks the pair up by the key it pins, and the dispatch of GitHub."
+    predicted_answer: null
+    predicted_outcome: "New cases in the map and payload part of the suite"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:34Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q9"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:36:34Z"
+    question: "Where do the tests of the breaking check of a core pin go?"
+    options:
+      a: "The changelog map in a shell that sources the library, and the compute steps run as the catalog on the toy repo of the suite, with a pin reader that reports core"
+      b: "The changelog map alone"
+    cons:
+      b: "It shows that the map answers, not that a plan gets the label, and not that a release of the other major stays outside the range"
+    recommended: "a"
+    reason: "The trial ran compute as the catalog on the toy repo: the label comes for a breaking release inside major 1, and not for one outside the range or of major 2. Misses: the label that publish derives again for a plan of the catalog, because the suite runs publish only as the sandbox."
+    predicted_answer: null
+    predicted_outcome: "Three compute cases in the suite, with the catalog as the repo"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:34Z"
+    thoughts: null
+    evidence: "evidence/01-core-major-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q10"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:36:34Z"
+    question: "Where do the tests of the catalog's pin mirror go?"
+    options:
+      a: "The pins script of the wiring library with the catalog as the repo, held against a byte copy of the catalog's own pin reader, both run on the same small git repos of the suite"
+      b: "The pins script alone, against rows written by hand, as the mirror cases do today"
+    cons:
+      b: "It proves the rows that the author of the case expects, not that the copy and the catalog's reader agree, which is the rule of the spec"
+    recommended: "a"
+    reason: "The catalog's reader needs only git and runs offline. With its copy in the suite, the rule that both report the same rows is a test and no longer a check by hand. Catches: the core row on core 1, no core row on a core 2 tree, a malformed version in both. Misses: that the copy in the suite is the file that the catalog merges."
+    predicted_answer: null
+    predicted_outcome: "The mirror cases of the suite run both readers on a tree on core 1, a tree on core 2 and a tree with a malformed version"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:34Z"
+    thoughts: null
+    evidence: "evidence/01-core-major-trial"
+    leads_to: "none"
+    doubt: "A fix round of the catalog's move that changes one byte of its pin reader, its classes or its cascade task after this change merged makes a recorded value and its copy wrong, and a second change here must follow before the catalog can pin."
+    observed: null
+  - id: "q11"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:36:34Z"
+    question: "Where do the tests of the recorded files of the catalog go?"
+    options:
+      a: "The table of recorded files, read from the library, held against the sha256 of the byte copies of the three files in the suite"
+      b: "No test: the values are constants, checked by hand against the catalog's plan"
+    cons:
+      b: "A wrong value shows only as a red drift check or a refused publish after both merges"
+    recommended: "a"
+    reason: "A recorded value is true only as the sha256 of a file. With the three files in the suite, each value is proven against its file, and a later change of the table cannot pass with an old copy. Misses: that the copies are the files on the catalog's main, which the catalog's own build checks against the table of the commit it pins, and the daily drift check after both merges."
+    predicted_answer: null
+    predicted_outcome: "One case for each of the three recorded files of the catalog"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:34Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q12"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:36:34Z"
+    question: "What proves the label that publish derives for a plan of the catalog on core 1?"
+    options:
+      a: "Not proven by a test: the suite runs publish only as the sandbox repo, and publish reads the same changelog map and the pin mirror, which both have their tests. The first live publish of the catalog on the new pin shows it"
+      b: "A publish run as the catalog in the suite"
+    cons:
+      b: "Publish judges every path by the catalog's allow-list, so the toy repo would need the catalog's file layout and a task that writes a module file: a second toy for one label"
+    recommended: "a"
+    reason: "The two inputs of that label are tested at their own seams, and the code between them does not change."
+    predicted_answer: null
+    predicted_outcome: "none"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:34Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The suite never runs publish as the catalog, so the label and the tag check of publish for a core 1 pin first meet real code at the catalog's first live publish on the new pin."
+    observed: null
+  - id: "q13"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T23:36:34Z"
+    question: "What proves that GitHub runs the change as the suite does?"
+    options:
+      a: "Not proven by a test: no sandbox proves a change of the cascade. The rollout of the pin rule proves it: the catalog is the canary, with the dry-run checks after its move has merged, its first live notify at its next release, and its first live publish at its next run that moves a pin"
+    cons: null
+    recommended: "a"
+    reason: "The pin rule of this repo says that a change of the wiring library touches both actions and needs a canary, and that a change of behaviour comes with suite cases."
+    predicted_answer: null
+    predicted_outcome: "none"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:34Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q14"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:36:35Z"
+    question: "In which order do this change and the catalog's move merge, and what is red in between?"
+    options:
+      a: "This change merges first. The catalog's move then pins its commit, and carries its new files and that pin in one squash commit. In between, only the daily drift check of this repo is red, for two files of the catalog. No publish is refused: every repo compares its main with the table of the commit that it pins"
+      b: "The catalog's files merge first, and this change after them"
+    cons:
+      b: "From the catalog's merge on, publish refuses every push and recreate of the catalog, and its copy at the old commit names no core pin"
+    recommended: "a"
+    reason: "The security text of this repo says that the matching change merges here first and that the repo's change carries its pin. Read in the code: publish checks the receiver's main against the table of its own commit, and the drift check reads the table of main."
+    predicted_answer: null
+    predicted_outcome: "The drift check fails with two DRIFT lines for catalog_opm from the first daily run after this merge until the catalog's move is on its main"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:36:35Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The drift check is red on every day between the two merges, and a reader of that red run who does not know the order can take it for a fault and revert this change."
+    observed: null
+  - id: "q15"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:37:08Z"
+    question: "How does the expected pair of a core release get its major?"
+    options:
+      a: "From the tag: the pair names core at the major of the tag's own version, so v1.2.1 gives opmodel.dev/core@v1=v1.2.1. A core tag that does not start with v, digits and a dot gives no pair and exit 1"
+      b: "Two pairs for every core tag, one for each major"
+      c: "The pair stays at major 2, and a repo on core 1 gets no expected version"
+    cons:
+      b: "Every repo gets an expected version of the wrong major for its key, and the resolver writes its note at every core release"
+      c: "A run that starts before the registry serves the new core version waits for nothing and finds nothing, so the pin moves a day later with the daily sweep"
+    recommended: "a"
+    reason: "The module major of a core version is the major of its tag, and a repo looks the pair up by the key that it pins. The payload check accepts only tags of the release shape before it builds the pair."
+    predicted_answer: null
+    predicted_outcome: "expect_pair core v1.2.1 prints opmodel.dev/core@v1=v1.2.1 and expect_pair core v2.0.0-beta.5 prints the pair of today"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:37:08Z"
+    thoughts: null
+    evidence: "evidence/01-core-major-trial"
+    leads_to: "none"
+    doubt: "All four repos look the pair up by the key they pin today, but the tasks of library, the controller and the cli after their moves are not written, so a task that looks core up under another key would get no expected version."
+    observed: null
+  - id: "q16"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:37:08Z"
+    question: "Which pins of core does the breaking check read core's releases for?"
+    options:
+      a: "A pin of opmodel.dev/core at any major, by the same pattern as the resolver's own map from a pin key to a repo"
+      b: "A fixed list: core at major 1 and core at major 2"
+    cons:
+      b: "A third core major needs this change again, while the resolver already reads core at any major"
+    recommended: "a"
+    reason: "The check compares versions of one pin key, so a release of another major is outside every range by its version. The resolver's map uses the same pattern for the same question."
+    predicted_answer: null
+    predicted_outcome: "changelog_source opmodel.dev/core@v1 prints the core repo with an empty tag prefix"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:37:08Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The pattern also answers for a pin key of a core major that does not exist; the check then reads core's releases for it, which is harmless today but is one fixed list less in a file of fixed maps."
+    observed: null
+  - id: "q17"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q10"
+    replaces: null
+    asked: "2026-12-12T23:37:08Z"
+    question: "Where do the byte copies of the catalog's files stand, and under which names?"
+    options:
+      a: "In the wiring suite, .github/scripts/cascade/wiring/test/receivers/catalog_opm/, as pins.sh.copy, classes.copy and cascade.sh.copy"
+      b: "Under their own names, pins.sh and cascade.sh"
+    cons:
+      b: "The lint of this repo checks every file named *.sh under its scripts, the catalog's reader gets a warning from the shellcheck of this machine, and the bytes of a copy must not change"
+    recommended: "a"
+    reason: "A copy is data of the suite: its bytes are fixed by the recorded sha256, so no lint may ask for an edit."
+    predicted_answer: null
+    predicted_outcome: "The lint task passes with the three copies in the tree"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:37:08Z"
+    thoughts: null
+    evidence: "evidence/01-core-major-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q18"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q10"
+    replaces: null
+    asked: "2026-12-12T23:37:08Z"
+    question: "When are the bytes of the copies fixed, and from where does the build take them?"
+    options:
+      a: "In this plan: the evidence folder of the change holds the three files as the catalog's plan fixes them after its move, and the build copies them from there"
+      b: "The build reads them from the catalog's worktree or branch"
+    cons:
+      b: "A build of this repo would read a path outside the repo, and a branch that can move"
+    recommended: "a"
+    reason: "The catalog's plan gives the exact edit of its pin reader and its cascade task, and the two sha256 of the result. Applied to the files of the catalog's main, the edit gives those two values, and classes does not change."
+    predicted_answer: null
+    predicted_outcome: "The sha256 of the three evidence files equal the three recorded values of the table"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:37:08Z"
+    thoughts: null
+    evidence: "evidence/01-core-major-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q19"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q9"
+    replaces: null
+    asked: "2026-12-12T23:37:09Z"
+    question: "How does a compute case of the suite run as the catalog?"
+    options:
+      a: "The toy repo gets a pin reader that reports its one version under a core key from the environment, the compute steps run with the catalog as the repo, and the release lists of the four upstreams of the catalog are answered by the gh shim"
+    cons: null
+    recommended: "a"
+    reason: "The trial ran it this way: compute judges no path, so the toy needs no file of the catalog. The helper of the suite already takes the repo from the environment."
+    predicted_answer: null
+    predicted_outcome: "The compute cases pass with the toy repo and no new helper file"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:37:09Z"
+    thoughts: null
+    evidence: "evidence/01-core-major-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q20"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:37:09Z"
+    question: "In which files do the new cases stand?"
+    options:
+      a: "Beside the cases that they extend: the map and payload cases in cases/lib.sh, the breaking check in cases/compute.sh, the mirror and the recorded files in cases/bound.sh"
+    cons: null
+    recommended: "a"
+    reason: "Each case file of the suite holds one script or one topic, and the runner takes a fixed list of them."
+    predicted_answer: null
+    predicted_outcome: "No new case file and no change of run.sh"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:37:09Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q21"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:37:09Z"
+    question: "Where does the rule land that a later partner change needs?"
+    options:
+      a: "references/cascade-security.md, in the part that keeps the mirrors in step: what the partner change of a repo's move across a core major holds, the order of the two merges, and what is red in between"
+    cons: null
+    recommended: "a"
+    reason: "The config of the flow names a file under references/ as the decision home of this repo, and that file already holds the rule for a receiver that changes its cascade files."
+    predicted_answer: null
+    predicted_outcome: "The reference file names the copy, the table, the copies of the suite and the order of the merges"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "i2c.yaml"
+      at: "2026-12-12T23:37:09Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q22"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q7"
+    replaces: null
+    asked: "2026-12-12T23:37:09Z"
+    question: "Does the weekly live check of the resolver move to core 1?"
+    options:
+      a: "No: it asks the real registry for core at major 2, which is still released, and it stays as it is"
+      b: "Yes: it asks for core at major 1 too"
+    cons:
+      b: "It is a check of the resolver against real services, not of the wiring, and the catalog's own cascade runs ask for core 1 every day after its move"
+    recommended: "a"
+    reason: "The check stays true, and this change touches no workflow."
+    predicted_answer: null
+    predicted_outcome: "none"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:37:09Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q23"
+    type: "decision"
+    phase: "idea"
+    scope: "slices"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-12T23:38:01Z"
+    question: "How is the change cut into slices?"
+    options:
+      a: "Two slices. The first: a core release names its own major in the expected pair, and the breaking check reads core's releases for a pin of core at any major. The second: the catalog's pin copy reads core at major 1, the table records its files after its move, and the suite holds their copies"
+      b: "One slice"
+    cons:
+      b: "The two rules hold for every repo and leave the suite green alone; the mirror of the catalog opens the red time of the drift check, so it is the part to hold back or to revert alone"
+    recommended: "a"
+    reason: "The first slice crosses the map, the payload check and a compute plan. The second adds the mirror of one repo. Each leaves the suite green."
+    predicted_answer: null
+    predicted_outcome: "Two code commits, each with its tests commit before it"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:38:01Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null

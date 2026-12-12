@@ -1,0 +1,93 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2016
+# Trial cases of the plan: core at major 1.
+
+# --- the maps -------------------------------------------------------------------
+expect "map: expect pair for a core tag of major 1" 0 "opmodel.dev/core@v1=v1.2.1" -- in_lib expect_pair core v1.2.1
+expect "map: expect pair for a core tag of major 2" 0 "opmodel.dev/core@v2=v2.0.0-beta.5" -- in_lib expect_pair core v2.0.0-beta.5
+expect "map: a core tag with no major has no pair" 1 "" -- in_lib expect_pair core latest
+expect "map: changelog source of core at major 1" 0 "core " -- in_lib changelog_source opmodel.dev/core@v1
+expect "map: changelog source of core at major 2" 0 "core " -- in_lib changelog_source opmodel.dev/core@v2
+expect "map: changelog source of core at a later major" 0 "core " -- in_lib changelog_source opmodel.dev/core@v3
+expect "map: a core path with no major has no changelog source" 1 "" -- in_lib changelog_source opmodel.dev/core
+pvz() {
+  in_lib bash -c '. "$1"; rc=0; validate_payload "$2" "$3" || rc=$?; printf "%s|%s|%s|%s|%s" "$rc" "$P_SOURCE" "$P_TAGS" "$P_EXPECT" "$P_REASON"' _ "$WIRING/lib.sh" "$1" "$2"
+}
+expect "payload: a core 1 tag reaches the catalog with a pair of major 1" 0 "0|core|v1.2.1|opmodel.dev/core@v1=v1.2.1|" -- \
+  pvz catalog_opm '{"source":"core","tags":["v1.2.1"]}'
+expect "payload: a core 2 tag keeps its pair of major 2" 0 "0|core|v2.0.0-beta.5|opmodel.dev/core@v2=v2.0.0-beta.5|" -- \
+  pvz library '{"source":"core","tags":["v2.0.0-beta.5"]}'
+expect "payload: the last tag gives the major" 0 "0|core|v2.0.0-beta.5 v1.2.1|opmodel.dev/core@v1=v1.2.1|" -- \
+  pvz catalog_opm '{"source":"core","tags":["v2.0.0-beta.5","v1.2.1"]}'
+
+# --- the catalog's pin mirror ------------------------------------------------------
+zz_repo() {
+  rm -rf "$FX/mirror"
+  mkdir -p "$FX/mirror"
+  cp -r "$1/." "$FX/mirror/"
+  git -C "$FX/mirror" init -q -b main
+  git -C "$FX/mirror" add -A
+  git -C "$FX/mirror" commit -q -m files
+}
+zz_mirror() { (cd "$FX/mirror" && CASCADE_PINS_REPO="$1" bash "$WIRING/pins.sh" "${2:-WORKTREE}"); }
+CAT_PINS="$W_HERE/receivers/catalog_opm/pins.sh"
+zz_own() { (cd "$FX/mirror" && bash "$CAT_PINS" "${1:-WORKTREE}"); }
+new_fx
+D="$FX/files"
+mkdir -p "$D/src/cue.mod"
+printf 'module: "opmodel.dev/catalogs/opm@v4"\nlanguage: {\n\tversion: "v0.17.0"\n}\ndeps: {\n\t"opmodel.dev/core@v1": {\n\t\tv: "v1.2.0"\n\t}\n}\n' >"$D/src/cue.mod/module.cue"
+printf 'v1.0.0-beta.14\n' >"$D/.opm-cli-version"
+zz_repo "$D"
+expect "mirror: catalog_opm on core 1" 0 $'opmodel.dev/core@v1\tcore\tshipped\tv1.2.0\t\ngithub.com/open-platform-model/cli\topm CLI\trelease-tool\tv1.0.0-beta.14\t' -- zz_mirror catalog_opm
+check "mirror: the catalog's own reader prints the same rows (worktree and commit)" bash -c '
+  [ "$1" = "$2" ] && [ "$3" = "$4" ] && [ -n "$1" ]' _ "$(zz_mirror catalog_opm)" "$(zz_own)" "$(zz_mirror catalog_opm HEAD)" "$(zz_own HEAD)"
+check "mirror: the recorded sha256 of the catalog's pins.sh is the reader of the suite" bash -c '
+  . "$1"; want=$(mirror_sources catalog_opm | sed -n "s|^\.tasks/cascade/pins\.sh ||p"); have=$(sha256sum <"$2"); [ "${have%% *}" = "$want" ]' _ "$WIRING/lib.sh" "$CAT_PINS"
+# A tree that is still on core 2: neither prints a core row.
+printf 'module: "opmodel.dev/catalogs/opm@v4"\ndeps: {\n\t"opmodel.dev/core@v2": {\n\t\tv: "v2.0.0-beta.4"\n\t}\n}\n' >"$FX/mirror/src/cue.mod/module.cue"
+git -C "$FX/mirror" commit -q -a -m "core 2"
+expect "mirror: a catalog tree on core 2 has no core row" 0 $'github.com/open-platform-model/cli\topm CLI\trelease-tool\tv1.0.0-beta.14\t' -- zz_mirror catalog_opm HEAD
+check "mirror: the catalog's own reader agrees on a core 2 tree" test "$(zz_mirror catalog_opm HEAD)" = "$(zz_own HEAD)"
+printf 'module: "opmodel.dev/catalogs/opm@v4"\ndeps: {\n\t"opmodel.dev/core@v1": {\n\t\tv: "1.2"\n\t}\n}\n' >"$FX/mirror/src/cue.mod/module.cue"
+git -C "$FX/mirror" commit -q -a -m "malformed"
+run zz_mirror catalog_opm HEAD; MRC=$RC; MERR=$ERR
+run zz_own HEAD
+check "mirror: a malformed core version fails in both readers" bash -c '[ "$1" != 0 ] && [ "$2" != 0 ] && [[ $3 == *"malformed version"* ]] && [[ $4 == *"malformed version"* ]]' _ "$MRC" "$RC" "$MERR" "$ERR"
+
+# --- the breaking check of a pin of core at major 1 -------------------------------
+zz_rel_args() { printf '%s\n' api --paginate "repos/open-platform-model/$1/releases" --jq '.[] | select(.draft | not) | [.tag_name, ((.body // "") | test("BREAKING CHANGES"))] | @tsv'; }
+zz_rels() { local a; mapfile -t a < <(zz_rel_args "$1"); gh_fx 0 "$2" -- "${a[@]}"; }
+ZZ_PINS='#!/usr/bin/env bash
+set -euo pipefail
+ref="$1"
+cd "$(git rev-parse --show-toplevel)"
+if [ "$ref" = WORKTREE ]; then
+  [ -f UPSTREAM_VERSION ] || exit 0
+  v=$(cat UPSTREAM_VERSION)
+else
+  v=$(git show "$ref:UPSTREAM_VERSION" 2>/dev/null) || exit 0
+fi
+printf "%s\t%s\t%s\t%s\t%s\n" "$TOY_KEY" core shipped "$v" ""'
+# shellcheck disable=SC2054
+ZZ_PR_LIST=(pr list -R open-platform-model/catalog_opm --head deps/cascade --base main --state open --json number,title,body,labels,headRefOid,isCrossRepository,headRepositoryOwner,author)
+zz_case() { # zz_case <key> <from> <to> <core releases tsv>
+  new_fx; mk_toy
+  seed_commit main human .tasks/cascade/pins.sh "$ZZ_PINS" "toy: pins with a core key"
+  seed_commit main human UPSTREAM_VERSION "$2" "toy: core at $2"
+  fresh_checkout
+  printf '%s\n' "$3" >"$TOY_TARGET"
+  gh_fx 0 '[]' -- "${ZZ_PR_LIST[@]}"
+  gh_accept "api --paginate repos/open-platform-model/*/releases --jq *"
+  zz_rels core "$4"
+  TOY_KEY="$1" CASCADE_REPO=catalog_opm compute "${COMPUTE_STEPS[@]}"
+}
+export TOY_KEY
+zz_case opmodel.dev/core@v1 v1.2.0 v1.2.2 $'v2.0.0-beta.5\ttrue\nv1.2.2\tfalse\nv1.2.1\ttrue\nv1.2.0\ttrue'
+check "labels: a breaking core release inside major 1 counts for a pin of core at major 1" bash -c '
+  [ "$1" = 0 ] && [ "$2" = "deps-cascade,deps-cascade:breaking" ]' _ "$RC" "$(plan '.labels | join(",")')"
+zz_case opmodel.dev/core@v1 v1.2.0 v1.2.2 $'v2.0.0-beta.5\ttrue\nv1.2.2\tfalse\nv1.2.1\tfalse\nv1.2.0\ttrue'
+check "labels: breaking core releases outside the range do not count, another major included" bash -c '
+  [ "$1" = 0 ] && [ "$2" = "deps-cascade" ]' _ "$RC" "$(plan '.labels | join(",")')"
+zz_case opmodel.dev/core@v2 v2.0.0-beta.4 v2.0.0-beta.6 $'v2.0.0-beta.6\tfalse\nv2.0.0-beta.5\ttrue\nv1.2.1\ttrue'
+check "labels: a pin of core at major 2 keeps its breaking check" bash -c '
+  [ "$1" = 0 ] && [ "$2" = "deps-cascade,deps-cascade:breaking" ]' _ "$RC" "$(plan '.labels | join(",")')"

@@ -1,0 +1,4 @@
+FAIL mirror: catalog_opm: stdout 'github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.9	', want 'opmodel.dev/core@v2	core	shipped	v2.0.0-beta.2	
+github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.9	'; stderr: 
+941 passed, 1 failed
+exit 1

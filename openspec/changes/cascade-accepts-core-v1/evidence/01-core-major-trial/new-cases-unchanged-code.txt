@@ -1,0 +1,28 @@
+FAIL map: expect pair for a core tag of major 1: stdout 'opmodel.dev/core@v2=v1.2.1', want 'opmodel.dev/core@v1=v1.2.1'; stderr: 
+PASS map: expect pair for a core tag of major 2
+FAIL map: a core tag with no major has no pair: exit 0, want 1; stdout 'opmodel.dev/core@v2=latest'; stderr: 
+FAIL map: changelog source of core at major 1: exit 1, want 0; stdout ''; stderr: 
+PASS map: changelog source of core at major 2
+FAIL map: changelog source of core at a later major: exit 1, want 0; stdout ''; stderr: 
+PASS map: a core path with no major has no changelog source
+FAIL payload: a core 1 tag reaches the catalog with a pair of major 1: stdout '0|core|v1.2.1|opmodel.dev/core@v2=v1.2.1|', want '0|core|v1.2.1|opmodel.dev/core@v1=v1.2.1|'; stderr: 
+PASS payload: a core 2 tag keeps its pair of major 2
+FAIL payload: the last tag gives the major: stdout '0|core|v2.0.0-beta.5 v1.2.1|opmodel.dev/core@v2=v1.2.1|', want '0|core|v2.0.0-beta.5 v1.2.1|opmodel.dev/core@v1=v1.2.1|'; stderr: 
+FAIL mirror: catalog_opm on core 1: stdout 'github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.14	', want 'opmodel.dev/core@v1	core	shipped	v1.2.0	
+github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.14	'; stderr: 
+FAIL mirror: the catalog's own reader prints the same rows (worktree and commit): check failed: bash -c 
+  [ "$1" = "$2" ] && [ "$3" = "$4" ] && [ -n "$1" ] _ github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.14	 opmodel.dev/core@v1	core	shipped	v1.2.0	
+github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.14	 github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.14	 opmodel.dev/core@v1	core	shipped	v1.2.0	
+github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.14	
+FAIL mirror: the recorded sha256 of the catalog's pins.sh is the reader of the suite: check failed: bash -c 
+  . "$1"; want=$(mirror_sources catalog_opm | sed -n "s|^\.tasks/cascade/pins\.sh ||p"); have=$(sha256sum <"$2"); [ "${have%% *}" = "$want" ] _ <scratch clone>/.github/scripts/cascade/wiring/lib.sh <scratch clone>/.github/scripts/cascade/wiring/test/receivers/catalog_opm/pins.sh
+FAIL mirror: a catalog tree on core 2 has no core row: stdout 'opmodel.dev/core@v2	core	shipped	v2.0.0-beta.4	
+github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.14	', want 'github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.14	'; stderr: 
+FAIL mirror: the catalog's own reader agrees on a core 2 tree: check failed: test opmodel.dev/core@v2	core	shipped	v2.0.0-beta.4	
+github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.14	 = github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.14	
+FAIL mirror: a malformed core version fails in both readers: check failed: bash -c [ "$1" != 0 ] && [ "$2" != 0 ] && [[ $3 == *"malformed version"* ]] && [[ $4 == *"malformed version"* ]] _ 0 1  pins.sh: src/cue.mod/module.cue at HEAD: "opmodel.dev/core@v1" pins a malformed version: 1.2
+FAIL labels: a breaking core release inside major 1 counts for a pin of core at major 1: check failed: bash -c 
+  [ "$1" = 0 ] && [ "$2" = "deps-cascade,deps-cascade:breaking" ] _ 0 deps-cascade
+PASS labels: breaking core releases outside the range do not count, another major included
+PASS labels: a pin of core at major 2 keeps its breaking check
+6 passed, 13 failed
