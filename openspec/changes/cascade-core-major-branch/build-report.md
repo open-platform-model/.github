@@ -163,3 +163,73 @@ Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text
 
 Check command: `task check:commit`, with shellcheck 0.11.0 first on `PATH`: exit 0 before every
 commit that is not a tests commit. Not run before the three tests commits.
+
+## Fix round
+
+The owner's answer at the result gate started this round. Verify had passed with no finding and
+eight leads, and the owner approved the result on 2026-12-12. With the approval the owner answered
+one question, "Are the two text leads fixed in this pull request, before the merge?", with "Fix them
+now". A change to code or docs that the owner asks for at the result gate is a finding, so the two
+leads became two findings of the route Fix. No finding needed a test first, so the round had no
+test writer and no tests commit. One fresh code writer made the edits.
+
+### Findings
+
+1. Three comments stated the main-only rule with no word on core. Route: Fix. Outcome: fixed. Each
+   comment now says that a tag counts on its repo's `main`, or, for core, on the branch named `v`
+   and the major of the tag.
+   - `.github/scripts/cascade/lib/newest.sh`, the comment above `probe_first`.
+   - `.github/scripts/cascade/wiring/receive-publish.sh`, the header comment.
+   - `.github/scripts/cascade/wiring/receive-publish.sh`, the comment above `check_tags_on_main`.
+2. `references/cascade-resolver.md`, the section "Tags must be on main": the opening sentence gave
+   the main-only rule, and the exception for core came only in the next paragraph. Route: Fix.
+   Outcome: fixed. The first sentence now names the exception for core and points at the paragraph
+   below it.
+
+The writer read the other comments of `cascade-resolve.sh`, `lib/*.sh` and `receive-publish.sh`, and
+the files under `references/`, for the same stale text, and found no other place.
+
+### Commits of the round
+
+- `a7eb9c7` docs(cascade): name the core exception beside the main-only rule
+
+### Checks of the round
+
+- Test files: none differs from the commit that the writer started from (`8e04713`), and the tree
+  holds no uncommitted test file.
+- Test command: exit 0. The resolver suite printed `385 passed, 0 failed`, and the wiring suite
+  printed `923 passed, 0 failed`.
+- No task box changed: every task was ticked before the round.
+
+### Questions to the owner
+
+None in this round. The round rests on the owner's answer "Fix them now" at the result gate. No
+commit of the branch has a test-lock offence, no past commit has a finding, and no base failure was
+found, so this section holds no record line.
+
+### Assumptions of the writer
+
+- How is the exception worded in the three comments? In one short form in each: "(for core, or on
+  the branch named v and the tag's major)".
+- May the opening of the doc point at the paragraph below? Yes. The exception stands in the first
+  sentence, with "(see below)", and the details stay in the paragraph on core.
+
+### Leads
+
+- The refusal text that `receive-publish.sh` prints for a moved pin still says "whose tag is not on
+  its repo's main", and the warning text of `newest` is unchanged too. The owner's word for this
+  round was to edit comments only, because the specs and the tests hold these texts.
+- In `receive-publish.sh`, the comment above `check_tags_on_main` now has one short line
+  ("... checked"), because the writer did not wrap the line after it again.
+- The writer ran shellcheck by hand on `receive-publish.sh`, with the machine's 0.12.0 and without
+  the options of the lint task, and saw the codes SC2034, SC1091 and SC2337 on lines that this
+  change does not touch. The session ran the same call on the commit that the round started from,
+  and it gives the same codes, so the round added none. The check command, with shellcheck 0.11.0
+  as CI pins it, passes. The build report names the same difference of the two versions above.
+
+### Rules and commands of the round
+
+Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+
+Check command: `task check:commit`, with shellcheck 0.11.0 first on `PATH`: exit 0 before the
+commit of the fix.
