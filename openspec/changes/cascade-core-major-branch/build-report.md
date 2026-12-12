@@ -1,0 +1,165 @@
+# Build report
+
+Base: main
+
+The build ran once, from the first slice to the last, with no stop and no resume. Each slice was
+built by fresh sub-agents: a test writer, then a code writer. The third slice adds tests only, so it
+had a test writer and no code writer.
+
+## Slices
+
+### S1: tag-on-main accepts a core tag on its major branch
+
+- Tests commit: `85bb91f` test(cascade): cover a core tag on its major branch
+- Code commit: `5b37a75` feat(cascade): accept a core tag on the branch of its major
+
+### S2: the fetch of the major branch is retried
+
+- Tests commit: `704d620` test(cascade): cover the retries of the major branch fetch
+- Code commit: `8274ded` feat(cascade): retry a failed fetch of the major branch of core
+
+### S3: the limits of the rule, and newest
+
+- Tests commit: `de78e15` test(cascade): cover the limits of the major branch rule
+- Closing commit: `57ec0f7` chore(openspec): tick the tasks of the major branch limit tests. It holds
+  `tasks.md` alone, because the slice changes no code.
+
+## Other commits of the build
+
+- Plan gate record: `b8e334f` chore(openspec): record the plan gate of cascade-core-major-branch.
+  The plan gate was shown under the autonomy `run`, and the owner approved the plan and chose to
+  build.
+- Docs commit: `62e7ff0` docs(cascade): state the major branch rule for core tags. It changes
+  `references/cascade-resolver.md`: a paragraph on the major branch of core, the new meaning of exit
+  0 and exit 3 of `tag-on-main`, and a paragraph on the precondition. The test command and the check
+  command passed after it.
+
+## Assumptions of the writers
+
+S1, test writer:
+
+- Does the old marker that fails a fetch (`<repo>.fetch.fail`) also fail a branch fetch? No. It
+  stays a marker for tag fetches only, so that it cannot change the attempt counts of the retry
+  cases.
+- Which commit holds a tag of a branch file in the stand-in? A commit made once per clone as a child
+  of `main`. So a tag on `main` is also on the branch, as with real git, and a tag of the branch
+  file is on the branch and not on `main`.
+- What happens when a tag stands in a branch file and in `<repo>.offmain`? The branch file wins. No
+  case uses both for one tag.
+- How strict is "one clone, one fetch of the tag, one fetch of `refs/heads/v1`"? Each is counted as
+  exactly one, and the clone must name the URL of core. The order of the two fetches is not
+  asserted.
+
+S1, code writer:
+
+- How is the major read from a tag? It is the text after the leading `v` up to the first dot, and it
+  must be digits only. A tag with any other text there gets no branch fetch and is not accepted.
+- Do the two new helpers keep their results in shell variables like `ONMAIN`? Yes, because the
+  function is never called inside a subshell, so the kept answers last for the run.
+
+S2, test writer:
+
+- Which words must the error after four failed fetches hold? The spec says only "exits 1 after four
+  attempts". The case asserts the words `after 4 attempts`, which every other retry of the resolver
+  prints, and which the existing clone case asserts. Without them the case would pass before the
+  code existed.
+- Does the retry case assert the words of the retry note? No. The spec does not give them. The case
+  asserts exit 0, two fetch lines of the branch and one sleep of 2 seconds.
+- How does a fixture put the tag "not on main" in the case of four failures? With the branch file,
+  so the tag is on the branch and the branch fetch is what fails.
+- Can a branch whose name ends in `.fail` be a fixture? No. The stand-in reads such a name as a
+  marker. No branch of the scenarios has such a name.
+
+S2, code writer:
+
+- Which words does the final error hold? "cannot fetch the branch `v1` of `core` to check its tags
+  (failed after 4 attempts: ...)", in the form of the tag fetch.
+
+S3, test writer:
+
+- How does a fixture make a tag that neither `main` nor `v1` has? With `core.offmain` beside a
+  branch file that lists another tag. The branch fetch then succeeds, and only the ancestor test
+  refuses the tag.
+- For "a core tag that does not exist", does the remote hold the branch `v1`? Yes, so that a wrong
+  fetch of the branch would succeed and change the answer.
+- What counts as "writes no warning"? No `warning:` text on stderr, and an empty `CASCADE_WARNINGS`
+  file.
+- Which tag list of GHCR do the `newest` cases use? A small list written in the case, so that no
+  tag of another major adds a "new major" warning.
+- One case goes beyond the words of its scenario: "a core tag on neither branch was tried against
+  refs/heads/v1". It shows that the tag is refused by the ancestor test and not by a missing branch.
+
+Docs writer:
+
+- Does the rule need a new section? No. It stands inside the section "Tags must be on main", whose
+  heading and first sentence stay, because `main` is still the rule for every repo and the branch
+  that is tried first.
+- Does the doc name the sleeps, the refspec and the kept answer? No. It says that the fetch is
+  retried like the other git calls, four attempts in all.
+
+## Bugs, fix slices and leads
+
+- No writer fixed a bug, and none left one.
+- The build added no fix slice.
+- One lead, from the session's read of the diff: in the header comment of `cascade-resolve.sh`, the
+  first line of the paragraph on `newest` now ends in the middle of a sentence ("... (see the
+  exception for core below), for"). The text is true, and only its line breaks are uneven.
+
+## Disputed tests
+
+None.
+
+## Guard tests
+
+Every test of S3 is a guard test: the slice adds tests for behaviour that S1 and S2 built. Each one
+passed at once, and each one failed when the test writer broke the rule in the code for one run. The
+test writer restored the file after each break, and the session then checked that the tree held only
+the test file.
+
+| Case | Scenario that it guards | The break that makes it fail |
+| --- | --- | --- |
+| tag-on-main: a core tag on main | A core tag on main needs no second branch | `main` is never accepted for core |
+| tag-on-main: a core tag on main fetches no branch | A core tag on main needs no second branch | core fetches its major branch also for a tag on `main` |
+| tag-on-main: a core tag on neither main nor its major branch | A core tag on neither branch | the ancestor test against the major branch is skipped |
+| tag-on-main: a core tag on neither branch was tried against refs/heads/v1 | A core tag on neither branch | the rule for core is removed |
+| tag-on-main: a core tag off main when core holds no branch of its major | Core holds no branch of that major | a tag is accepted when its major branch is missing |
+| tag-on-main: a core tag that does not exist | A core tag that does not exist | a missing core tag goes on to its major branch |
+| tag-on-main: a core tag that does not exist fetches no branch | A core tag that does not exist | a missing core tag goes on to its major branch |
+| tag-on-main: a library tag on its branch v1 and not on main | Another repo keeps the main-only rule | every repo tries a major branch |
+| tag-on-main: a library tag off main fetches no branch | Another repo keeps the main-only rule | every repo tries a major branch |
+| cue: a core candidate on its major branch is the answer | A core candidate on its major branch | the rule for core is removed |
+| cue: a core candidate on its major branch writes no warning | A core candidate on its major branch | the rule for core is removed |
+| cue: a core candidate on neither branch is skipped for the one on v1 | A core candidate on neither branch | the ancestor test is skipped; and, in a second break, the warning line is removed |
+| cue: the warning for a core candidate on neither branch is keyed by the pin | A core candidate on neither branch | the same two breaks |
+
+S1 and S2 hold no guard test: each of their six cases failed before the code existed, on what its
+scenario names.
+
+## Base failures, checkout failures and the form of the commands
+
+- The test command passed before the first slice, at each code commit and after the docs commit. Its
+  last run printed `385 passed, 0 failed` for the resolver suite and `923 passed, 0 failed` for the
+  wiring suite.
+- No base failure and no checkout failure was put to the owner.
+- The check command ran in one changed form at every run: `task check:commit` with a folder that
+  holds shellcheck 0.11.0 first on `PATH`. The session that started the build asked for that form.
+  The reason: CI pins shellcheck 0.11.0 (`.github/workflows/cascade-resolver.yml`), and the machine
+  has 0.12.0. With 0.12.0, the lint part of the check command fails with the codes SC2336 and SC2337
+  in four files that this change does not touch: `wiring-check.sh`, `wiring/receive-publish.sh`,
+  `wiring/test/cases/bound.sh` and `wiring/test/lib.sh`. The shellcheck 0.11.0 archive was checked
+  against the checksum of that workflow file before use. No owner's answer on this is recorded here.
+
+## Checks that failed
+
+None. No red check, test lock, test command or check command failed in any slice.
+
+## Stops
+
+None.
+
+## Rules and commands
+
+Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+
+Check command: `task check:commit`, with shellcheck 0.11.0 first on `PATH`: exit 0 before every
+commit that is not a tests commit. Not run before the three tests commits.
