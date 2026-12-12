@@ -307,3 +307,67 @@ Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text
 
 Check command: `task check:commit`, with shellcheck 0.11.0 first on `PATH`: exit 0 before the
 commit of the fix.
+
+## Text fixes after the last verify pass
+
+The verify pass after the text round above held three findings. Each is one false sentence, in a
+comment or in a doc, that this change added. The owner answered on 2026-12-12, for every change of
+this stage of the release work, the question "What happens when a verify pass after the extra round
+still holds only text findings?" with "The session fixes the text and sends the result for your
+review". The text of that option names text in docs or comments, with no new full verify pass.
+
+Two of the three sentences are comments in test files. The session that runs the release work
+decided that the owner's answer covers them too, because only comment lines change. It reads the
+diff itself before the merge.
+
+**No verify pass read the three commits below.** The proof of them is what this section lists.
+
+### Findings and fixes
+
+1. `.github/scripts/cascade/test/cases/newest.sh`, a comment above the retry cases, said that the
+   fetch of the major branch "is retried like every git call of the resolver". Not every git call
+   is retried: the test whether a tag is on a branch ends at once on a git failure. Fix: the comment
+   now names the calls that are retried in the same way (the remote tag list, the clone and the tag
+   fetch).
+2. `references/cascade-resolver.md`, the paragraph on the major branch of core, said that a failed
+   fetch of the major branch "is retried like the other git calls". False for the same reason. Fix:
+   the sentence now names the remote tag list, the clone and the tag fetch.
+3. `.github/scripts/cascade/test/shim/git`, the header comment of the stand-in for git, said that a
+   marker file and its counter "are never read as the file of a branch". That holds only where the
+   stand-in looks for the branch that lists a tag. Fix: the comment now says so, and it says that a
+   fixture must not use a branch whose name ends in `.fail`, because the stand-in would read a
+   marker as the file of that branch. The resolver never fetches such a branch, because the major
+   is digits only.
+
+### Commits
+
+- `ba16035` test(cascade): correct two comments of the major branch tests. It is a tests commit
+  with the trailer `Tests-For: verify`, because it changes two test files (findings 1 and 3). A
+  fresh test writer made the edits.
+- `b0c58db` docs(cascade): name the git calls that the resolver retries (finding 2). A fresh code
+  writer made the edit.
+
+### Proof
+
+- The tests commit changes 15 lines in the two test files, and each of the 15 is a comment line (it
+  starts with `#`). It changes no line of a test, of a fixture or of the code of the stand-in. No
+  test was red before it, because a comment has no test.
+- The test command passed before each of the two commits, with the same counts as before the
+  fixes: the resolver suite printed `385 passed, 0 failed`, and the wiring suite printed
+  `923 passed, 0 failed`.
+- The check command passed before each of the two commits.
+- Between the tests commit and the docs commit, no test file changed.
+
+### Open point
+
+Both verify passes named one open point, and it stays open. The check command runs in the form
+`task check:commit` with shellcheck 0.11.0 first on `PATH`, as the CI of this repo pins it. The
+machine has shellcheck 0.12.0, and this file holds no answer of the owner on that form.
+
+### Rules and commands
+
+Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+
+Check command: `task check:commit`, with shellcheck 0.11.0 first on `PATH`: exit 0 before each of
+the two commits. The method runs no check command before a tests commit. Here it ran before that
+commit too.
