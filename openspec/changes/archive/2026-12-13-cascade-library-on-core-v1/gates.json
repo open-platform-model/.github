@@ -1,0 +1,20 @@
+{
+  "plan": {
+    "outcome": "reviewed",
+    "source": "autonomy",
+    "criteria": [],
+    "reason": "The autonomy of the run is run, so the plan gate showed the plan to the owner and judged no criterion. The owner approved the plan in the Plannotator Inbox on 2026-12-13 with approve and build, and gave no line comment. The owner also decided that library pins the commit of this change as a second trial repo while the trial of the last commit is still open.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-13T17:50:00Z"
+  },
+  "result": {
+    "outcome": "reviewed",
+    "source": "criteria",
+    "criteria": ["open-finding"],
+    "reason": "Verify passed on its first pass with no finding and no fix round, and the build report names no disputed test, no bug and no stop. Four leads stand in the reports, so the owner looked at the result. The owner approved it in the Plannotator Inbox on 2026-12-13 and gave no line comment.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-13T20:05:00Z"
+  }
+}

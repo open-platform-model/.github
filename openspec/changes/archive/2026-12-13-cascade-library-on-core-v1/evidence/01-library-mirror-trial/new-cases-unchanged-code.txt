@@ -1,0 +1,14 @@
+FAIL mirror: library on core 1, core labelled need-human-review: stdout 'opmodel.dev/core@v2	core	shipped	v1.2.0	need-human-review
+FAIL mirror: library and its copy agree on core 1, by commit and by WORKTREE: check failed: bash -c 
+FAIL mirror: library and its copy agree on a constant of core 2: check failed: bash -c 
+PASS mirror: library with no loader file reports no core row
+PASS mirror: library and its copy agree with no loader file
+FAIL mirror: library refuses a malformed core version: stderr lacks 'opmodel.dev/core@v1 at HEAD reads '1.2', not a v-prefixed version': pins.sh: opmodel.dev/core@v2 at HEAD reads '1.2', not a v-prefixed version
+FAIL mirror: library and its copy both refuse a malformed core version, with the same text: check failed: bash -c 
+PASS mirror: library's recorded .tasks/cascade/pins.sh is the sha256 of its copy
+FAIL mirror: library's recorded .tasks/cascade/lib.sh is the sha256 of its copy: check failed: library_recorded_ok .tasks/cascade/lib.sh
+PASS mirror: library's recorded .tasks/cascade/classes is the sha256 of its copy
+FAIL mirror: library's recorded .tasks/cascade/cascade.sh is the sha256 of its copy: check failed: library_recorded_ok .tasks/cascade/cascade.sh
+PASS mirror: library records four files
+FAIL mirror: a recorded sha256 of library that no copy has names its file: stdout '.tasks/cascade/lib.sh
+950 passed, 8 failed

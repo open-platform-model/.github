@@ -292,3 +292,7 @@ done
 check "static: the lint reads none of the catalog's copies" bash -c '
   [ -d "$1/.github/scripts/cascade/wiring/test/receivers/catalog_opm" ] &&
   ! find "$1/.github/scripts" -name "*.sh" | grep -q "/wiring/test/receivers/"' _ "$ORG_ROOT"
+# Library's copies are data too.
+check "static: the lint reads none of library's copies" bash -c '
+  [ -d "$1/.github/scripts/cascade/wiring/test/receivers/library" ] &&
+  ! find "$1/.github/scripts" -name "*.sh" | grep -q "/wiring/test/receivers/library/"' _ "$ORG_ROOT"
