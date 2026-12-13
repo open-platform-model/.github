@@ -7,5 +7,14 @@
     "result": "approve",
     "comments": [],
     "datetime": "2026-12-13T09:17:30Z"
+  },
+  "result": {
+    "outcome": "reviewed",
+    "source": "criteria",
+    "criteria": ["open-finding"],
+    "reason": "Verify passed on its first pass with no finding and no fix round, and its report holds five leads. The build report names no disputed test, no bug and no stop. One sentence of the new doc text was corrected after verify, text only, and the review named it. The owner reviewed the diff of the working branch in the Plannotator Inbox and approved it.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-13T10:30:52Z"
   }
 }
