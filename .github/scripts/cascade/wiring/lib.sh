@@ -160,9 +160,18 @@ valid_tag() {
 }
 
 # expect_pair <source> <tag>: the CASCADE_EXPECT pair for that release.
+# A core release names its own major (the text of the tag from its "v" to
+# its first dot), because core ships more than one major and a fixed major
+# would pair a v1 tag with the v2 key. A core tag with no such major prints
+# nothing and returns 1.
 expect_pair() {
+  local major
   case "$1" in
-    core) printf 'opmodel.dev/core@v2=%s' "$2" ;;
+    core)
+      [[ $2 =~ ^(v[0-9]+)\. ]] || return 1
+      major=${BASH_REMATCH[1]}
+      printf 'opmodel.dev/core@%s=%s' "$major" "$2"
+      ;;
     catalog_opm) printf 'opmodel.dev/catalogs/opm@v4=%s' "${2#opm-}" ;;
     library | opm-controller | cli | cascade-sandbox-up) printf 'github.com/open-platform-model/%s=%s' "$1" "$2" ;;
     *) return 1 ;;
@@ -170,10 +179,13 @@ expect_pair() {
 }
 
 # changelog_source <pin key>: "<repo> <tag prefix>" for the breaking check;
-# exit 1 for a pin that is not a cascade repo's.
+# exit 1 for a pin that is not a cascade repo's. Every major of the core key
+# reads the one core release list: the check compares versions of one pin key,
+# and a release of another major lies outside the range of that pin. The bare
+# core key has no major, so it is no cascade pin, like a third-party module.
 changelog_source() {
   case "$1" in
-    opmodel.dev/core@v2) echo "core " ;;
+    opmodel.dev/core@v[0-9]*) echo "core " ;;
     opmodel.dev/catalogs/opm@v4) echo "catalog_opm opm-" ;;
     github.com/open-platform-model/library) echo "library " ;;
     github.com/open-platform-model/opm-controller) echo "opm-controller " ;;
