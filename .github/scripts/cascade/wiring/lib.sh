@@ -259,7 +259,8 @@ is_derived_path() {
 # --- what publish accepts from compute ----------------------------------------
 # The bot's own commits may change only the files the receiver's task writes.
 # The lists are read from each receiver's .tasks/cascade/cascade.sh on main
-# (catalog_opm 0560990, library ca7c56b, opm-controller e211da9e3433178606c6b56b735052eb7d14a2dd,
+# (catalog_opm: the file after its move to core 1, held in the suite as
+# test/receivers/catalog_opm/cascade.sh.copy; library ca7c56b, opm-controller e211da9e3433178606c6b56b735052eb7d14a2dd,
 # cli 105cadee506e20b1b715b9a1d4158499d3b6c2cf; the last two are the origin/main
 # commits read on 2026-10-21 after the rename merges) and live here,
 # never in the receiver's tree, because publish
@@ -350,7 +351,7 @@ pin_blob() {
 PIN_SEMVER_RE='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
 
 pins_catalog_opm() {
-  local ref="$1" mod v cli key=opmodel.dev/core@v2
+  local ref="$1" mod v cli key=opmodel.dev/core@v1
   if mod=$(pin_blob "$ref" src/cue.mod/module.cue) && grep -qF "\"$key\"" <<<"$mod"; then
     v=$(grep -FA5 "\"$key\"" <<<"$mod" | grep -m1 -oP 'v:\s*"\K[^"]+') || die "src/cue.mod/module.cue at $ref: no v: under \"$key\""
     [[ $v =~ $PIN_SEMVER_RE ]] || die "src/cue.mod/module.cue at $ref: \"$key\" pins a malformed version: $v"
@@ -473,8 +474,9 @@ receiver_pins() {
 
 # --- the mirrors' sources -----------------------------------------------------
 # The receiver files the mirrors above copy, with the sha256 of the version on
-# main they were written from (the commits named above; the archived sandbox's
-# from its last main): pins.sh, the lib.sh it sources, classes, and, for the
+# main they were written from (the commits named above; for catalog_opm, the
+# three files after its move to core 1, held in the suite as the copies under
+# test/receivers/catalog_opm/; the archived sandbox's from its last main): pins.sh, the lib.sh it sources, classes, and, for the
 # four product receivers, the cascade.sh that publish_paths was read from.
 # publish refuses a push or recreate when the receiver's main holds another
 # version of any of them (receive-publish.sh, check_mirror), and
@@ -489,9 +491,9 @@ receiver_pins() {
 mirror_sources() {
   case "$1" in
     catalog_opm)
-      printf '%s\n' '.tasks/cascade/pins.sh 264c6f70bf10629c93a3dc86df0f82aeaccbceb707d3ca21281021f46c16b8aa' \
+      printf '%s\n' '.tasks/cascade/pins.sh 529767956d4a5b8a0574ee210804edeaa0be4c11bd4ef72d9b679098438c4f12' \
         '.tasks/cascade/classes 83e67ce0d82150b3847a13100ef36dab818a37338a6ba6b9c9e77f30cd5e24e1' \
-        '.tasks/cascade/cascade.sh c5605510fd56160f520c172bb0bbd30e50faff490b72cc37e08704ae061dd766'
+        '.tasks/cascade/cascade.sh b83f33a63d0c7c0c4ae2367d80adb7a47f32228691b1eca9dfaf9448742ff05f'
       ;;
     library)
       printf '%s\n' '.tasks/cascade/pins.sh 4b18bf587622e5a06276e8f92d32ab5658494367f259e0ef50f5a024cfd84382' \
