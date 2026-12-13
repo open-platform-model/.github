@@ -437,11 +437,62 @@ mirror_repo() {
 mirror() { (cd "$FX/mirror" && CASCADE_PINS_REPO="$1" bash "$WIRING/pins.sh" "${2:-WORKTREE}"); }
 new_fx
 D="$FX/files"
-mkdir -p "$D/src/cue.mod"
-printf 'module: "opmodel.dev/catalogs/opm@v4"\nlanguage: {\n\tversion: "v0.15.0"\n}\ndeps: {\n\t"opmodel.dev/core@v2": {\n\t\tv: "v2.0.0-beta.2"\n\t}\n}\n' >"$D/src/cue.mod/module.cue"
-printf 'v1.0.0-beta.9\n' >"$D/.opm-cli-version"
-mirror_repo "$D"
-expect "mirror: catalog_opm" 0 $'opmodel.dev/core@v2\tcore\tshipped\tv2.0.0-beta.2\t\ngithub.com/open-platform-model/cli\topm CLI\trelease-tool\tv1.0.0-beta.9\t' -- mirror catalog_opm
+# The catalog's own copy of its pin reader, kept as data beside the suite.
+CATALOG_COPIES="$W_HERE/receivers/catalog_opm"
+# catalog_copy <ref>: the copy of the catalog's reader, run in the mirror repo.
+catalog_copy() { (cd "$FX/mirror" && bash "$CATALOG_COPIES/pins.sh.copy" "$1"); }
+# catalog_tree <core pin key> <core version>: the catalog's files at the given core pin.
+catalog_tree() {
+  rm -rf "$D"
+  mkdir -p "$D/src/cue.mod"
+  printf 'module: "opmodel.dev/catalogs/opm@v4"\nlanguage: {\n\tversion: "v0.15.0"\n}\ndeps: {\n\t"%s": {\n\t\tv: "%s"\n\t}\n}\n' "$1" "$2" >"$D/src/cue.mod/module.cue"
+  printf 'v1.0.0-beta.14\n' >"$D/.opm-cli-version"
+  mirror_repo "$D"
+}
+CLI_ROW=$'github.com/open-platform-model/cli\topm CLI\trelease-tool\tv1.0.0-beta.14\t'
+CORE1_ROW=$'opmodel.dev/core@v1\tcore\tshipped\tv1.2.0\t'
+# The catalog on core 1.
+catalog_tree opmodel.dev/core@v1 v1.2.0
+expect "mirror: catalog_opm on core 1" 0 "$CORE1_ROW"$'\n'"$CLI_ROW" -- mirror catalog_opm
+check "mirror: catalog_opm and its copy agree on core 1, by commit and by WORKTREE" bash -c '
+  [ "$1" = "$2" ] && [ "$1" = "$3" ] && [ "$1" = "$4" ] && [[ $1 == "$5"* ]]' _ \
+  "$(mirror catalog_opm HEAD)" "$(mirror catalog_opm)" "$(catalog_copy HEAD)" "$(catalog_copy WORKTREE)" "opmodel.dev/core@v1"$'\t'
+# A catalog tree that is still on core 2.
+catalog_tree opmodel.dev/core@v2 v2.0.0-beta.2
+expect "mirror: catalog_opm still on core 2 reports no core row" 0 "$CLI_ROW" -- mirror catalog_opm
+check "mirror: catalog_opm and its copy agree on core 2, with no core row" bash -c '
+  [ "$1" = "$2" ] && [ "$1" = "$3" ] && [[ $1 != *"opmodel.dev/core@"* ]]' _ \
+  "$(mirror catalog_opm HEAD)" "$(catalog_copy HEAD)" "$(catalog_copy WORKTREE)"
+# A malformed core version.
+catalog_tree opmodel.dev/core@v1 1.2
+expect "mirror: catalog_opm refuses a malformed core version" 1 "" "malformed version" -- mirror catalog_opm
+run mirror catalog_opm HEAD
+MIRROR_RC=$RC MIRROR_ERR=$ERR
+run catalog_copy HEAD
+check "mirror: catalog_opm and its copy both refuse a malformed core version" bash -c '
+  [ "$1" != 0 ] && [[ $2 == *"malformed version"* ]] && [ "$3" != 0 ] && [[ $4 == *"malformed version"* ]]' _ \
+  "$MIRROR_RC" "$MIRROR_ERR" "$RC" "$ERR"
+
+# --- the recorded files of the catalog -----------------------------------------------
+# stale_copies <lib.sh>: prints each path of mirror_sources catalog_opm in that
+# lib.sh whose recorded sha256 differs from the sha256 of its copy.
+stale_copies() {
+  local p want have
+  while read -r p want; do
+    have=$(sha256sum "$CATALOG_COPIES/${p##*/}.copy" | cut -c1-64)
+    [ "$have" = "$want" ] || printf '%s\n' "$p"
+  done < <(bash -c '. "$1"; mirror_sources catalog_opm' _ "$1")
+}
+recorded_ok() {
+  local stale
+  stale=$(stale_copies "$WIRING/lib.sh")
+  ! grep -qxF "$1" <<<"$stale"
+}
+for rp in .tasks/cascade/pins.sh .tasks/cascade/classes .tasks/cascade/cascade.sh; do
+  check "mirror: catalog_opm's recorded $rp is the sha256 of its copy" recorded_ok "$rp"
+done
+sed 's/\(\.tasks\/cascade\/classes \)[0-9a-f]\{64\}/\10000000000000000000000000000000000000000000000000000000000000000/' "$WIRING/lib.sh" >"$FX/lib-changed.sh"
+expect "mirror: a recorded sha256 that no copy has names its file" 0 ".tasks/cascade/classes" -- stale_copies "$FX/lib-changed.sh"
 rm -rf "$D"; mkdir -p "$D/opm/schema" "$D/testdata/parity/cue.mod"
 printf 'package schema\n\nconst DefaultSchemaModule = "opmodel.dev/core@v2.0.0-beta.2"\n' >"$D/opm/schema/loader.go"
 printf 'deps: {\n\t"opmodel.dev/catalogs/opm@v4": {\n\t\tv: "v4.6.0"\n\t}\n}\n' >"$D/testdata/parity/cue.mod/module.cue"
