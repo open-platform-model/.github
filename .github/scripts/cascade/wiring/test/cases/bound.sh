@@ -473,32 +473,91 @@ check "mirror: catalog_opm and its copy both refuse a malformed core version" ba
   [ "$1" != 0 ] && [[ $2 == *"malformed version"* ]] && [ "$3" != 0 ] && [[ $4 == *"malformed version"* ]]' _ \
   "$MIRROR_RC" "$MIRROR_ERR" "$RC" "$ERR"
 
-# --- the recorded files of the catalog -----------------------------------------------
-# stale_copies <lib.sh>: prints each path of mirror_sources catalog_opm in that
-# lib.sh whose recorded sha256 differs from the sha256 of its copy.
+# Library's own pin reader and the lib.sh it sources, kept as data beside the
+# suite. The reader sources the lib.sh of its own folder, so the two copies
+# are laid side by side under their real names, outside the tree the lint reads.
+LIBRARY_READER="$FX/library-reader"
+mkdir -p "$LIBRARY_READER"
+cp "$W_HERE/receivers/library/pins.sh.copy" "$LIBRARY_READER/pins.sh"
+cp "$W_HERE/receivers/library/lib.sh.copy" "$LIBRARY_READER/lib.sh"
+# library_copy <ref>: the copy of library's reader, run in the mirror repo.
+library_copy() { (cd "$FX/mirror" && bash "$LIBRARY_READER/pins.sh" "$1"); }
+# library_tree <text behind core@ in the constant> <catalog version>: library's
+# two pin files. An empty first argument leaves the loader file out.
+library_tree() {
+  rm -rf "$D"
+  mkdir -p "$D/opm/schema" "$D/testdata/parity/cue.mod"
+  if [ -n "$1" ]; then
+    printf 'package schema\n\nconst DefaultSchemaModule = "opmodel.dev/core@%s"\n' "$1" >"$D/opm/schema/loader.go"
+  else
+    printf 'package schema\n' >"$D/opm/schema/doc.go"
+  fi
+  printf 'deps: {\n\t"opmodel.dev/catalogs/opm@v4": {\n\t\tv: "%s"\n\t}\n}\n' "$2" >"$D/testdata/parity/cue.mod/module.cue"
+  mirror_repo "$D"
+}
+LIB_CATALOG_ROW=$'opmodel.dev/catalogs/opm@v4\topm catalog\ttest\tv4.9.0\t'
+# Library on core 1.
+library_tree v1.2.0 v4.9.0
+expect "mirror: library on core 1, core labelled need-human-review" 0 \
+  $'opmodel.dev/core@v1\tcore\tshipped\tv1.2.0\tneed-human-review\n'"$LIB_CATALOG_ROW" -- mirror library HEAD
+check "mirror: library and its copy agree on core 1, by commit and by WORKTREE" bash -c '
+  [ "$1" = "$2" ] && [ "$1" = "$3" ] && [ "$1" = "$4" ] && [[ $1 == "$5"* ]]' _ \
+  "$(mirror library HEAD)" "$(mirror library)" "$(library_copy HEAD)" "$(library_copy WORKTREE)" "opmodel.dev/core@v1"$'\t'
+# A constant that still names core 2: both readers name the row by the key of
+# major 1, because library's reader takes the key from its own lib.sh.
+library_tree v2.0.0-beta.4 v4.8.0
+check "mirror: library and its copy agree on a constant of core 2, under the key of core 1" bash -c '
+  [ "$1" = "$2" ] && [ "$1" = "$3" ] &&
+  [ "$(head -n1 <<<"$1" | cut -f1)" = opmodel.dev/core@v1 ] && [ "$(head -n1 <<<"$1" | cut -f4)" = v2.0.0-beta.4 ]' _ \
+  "$(mirror library HEAD)" "$(library_copy HEAD)" "$(library_copy WORKTREE)"
+# A tree with no loader file: no core row, the catalog row stays.
+library_tree "" v4.9.0
+expect "mirror: library with no loader file reports no core row" 0 "$LIB_CATALOG_ROW" -- mirror library HEAD
+check "mirror: library and its copy agree with no loader file, with no core row" bash -c '
+  [ "$1" = "$2" ] && [ "$1" = "$3" ] && [[ $1 != *"opmodel.dev/core@"* ]]' _ \
+  "$(mirror library HEAD)" "$(library_copy HEAD)" "$(library_copy WORKTREE)"
+# A malformed core version.
+library_tree 1.2 v4.9.0
+expect "mirror: library refuses a malformed core version" 1 "" \
+  "opmodel.dev/core@v1 at HEAD reads '1.2', not a v-prefixed version" -- mirror library HEAD
+run mirror library HEAD
+MIRROR_RC=$RC MIRROR_ERR=$ERR
+run library_copy HEAD
+check "mirror: library and its copy both refuse a malformed core version, with the same message" bash -c '
+  [ "$1" != 0 ] && [ "$3" != 0 ] && [ "$2" = "$4" ] && [[ $2 == *"opmodel.dev/core@v1"* ]]' _ \
+  "$MIRROR_RC" "$MIRROR_ERR" "$RC" "$ERR"
+
+# --- the recorded files of the catalog and of library -------------------------------
+# stale_copies <receiver> <lib.sh>: prints each path of mirror_sources <receiver>
+# in that lib.sh whose recorded sha256 differs from the sha256 of its copy
+# under test/receivers/<receiver>/.
 stale_copies() {
   local p want have
   while read -r p want; do
-    have=$(sha256sum "$CATALOG_COPIES/${p##*/}.copy" | cut -c1-64)
+    have=$(sha256sum "$W_HERE/receivers/$1/${p##*/}.copy" | cut -c1-64)
     [ "$have" = "$want" ] || printf '%s\n' "$p"
-  done < <(bash -c '. "$1"; mirror_sources catalog_opm' _ "$1")
+  done < <(bash -c '. "$2"; mirror_sources "$1"' _ "$1" "$2")
 }
+# recorded_ok <receiver> <path>: the recorded sha256 of that path is the sha256 of its copy.
 recorded_ok() {
   local stale
-  stale=$(stale_copies "$WIRING/lib.sh")
-  ! grep -qxF "$1" <<<"$stale"
+  stale=$(stale_copies "$1" "$WIRING/lib.sh")
+  ! grep -qxF "$2" <<<"$stale"
 }
 for rp in .tasks/cascade/pins.sh .tasks/cascade/classes .tasks/cascade/cascade.sh; do
-  check "mirror: catalog_opm's recorded $rp is the sha256 of its copy" recorded_ok "$rp"
+  check "mirror: catalog_opm's recorded $rp is the sha256 of its copy" recorded_ok catalog_opm "$rp"
 done
 sed 's/\(\.tasks\/cascade\/classes \)[0-9a-f]\{64\}/\10000000000000000000000000000000000000000000000000000000000000000/' "$WIRING/lib.sh" >"$FX/lib-changed.sh"
-expect "mirror: a recorded sha256 that no copy has names its file" 0 ".tasks/cascade/classes" -- stale_copies "$FX/lib-changed.sh"
-rm -rf "$D"; mkdir -p "$D/opm/schema" "$D/testdata/parity/cue.mod"
-printf 'package schema\n\nconst DefaultSchemaModule = "opmodel.dev/core@v2.0.0-beta.2"\n' >"$D/opm/schema/loader.go"
-printf 'deps: {\n\t"opmodel.dev/catalogs/opm@v4": {\n\t\tv: "v4.6.0"\n\t}\n}\n' >"$D/testdata/parity/cue.mod/module.cue"
-mirror_repo "$D"
-expect "mirror: library, core labelled need-human-review" 0 \
-  $'opmodel.dev/core@v2\tcore\tshipped\tv2.0.0-beta.2\tneed-human-review\nopmodel.dev/catalogs/opm@v4\topm catalog\ttest\tv4.6.0\t' -- mirror library
+expect "mirror: a recorded sha256 that no copy has names its file" 0 ".tasks/cascade/classes" -- stale_copies catalog_opm "$FX/lib-changed.sh"
+for rp in .tasks/cascade/pins.sh .tasks/cascade/lib.sh .tasks/cascade/classes .tasks/cascade/cascade.sh; do
+  check "mirror: library's recorded $rp is the sha256 of its copy" recorded_ok library "$rp"
+done
+check "mirror: library records four files" test "$(bash -c '. "$1"; mirror_sources library | wc -l' _ "$WIRING/lib.sh")" = 4
+# Only library's row of lib.sh changes: the other receivers record a lib.sh too.
+sed '/^    library)$/,/;;/ s/\(\.tasks\/cascade\/lib\.sh \)[0-9a-f]\{64\}/\10000000000000000000000000000000000000000000000000000000000000000/' "$WIRING/lib.sh" >"$FX/lib-changed-library.sh"
+expect "mirror: a recorded sha256 of library that no copy has names its file" 0 ".tasks/cascade/lib.sh" -- stale_copies library "$FX/lib-changed-library.sh"
+
+# --- the other receivers' pin mirrors ------------------------------------------------
 rm -rf "$D"; mkdir -p "$D/config/samples" "$D/test/fixtures/modules/hello/cue.mod"
 printf 'module x\n\nrequire (\n\tgithub.com/open-platform-model/library v1.0.0-beta.4\n)\n' >"$D/go.mod"
 printf 'spec:\n  catalogs:\n    - module: opmodel.dev/catalogs/opm@v4:\n      version: "4.6.0"\n' >"$D/config/samples/opmodel.dev_v1alpha1_platform.yaml"
