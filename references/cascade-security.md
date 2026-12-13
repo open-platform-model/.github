@@ -114,8 +114,8 @@ through the allow-list function.
 The wiring suite holds a byte copy of catalog_opm's three recorded files (the pin parser, the classes
 and the `cascade.sh`) under `wiring/test/receivers/catalog_opm/`, and of library's four (the pin
 parser, the `lib.sh` it sources, the classes and the `cascade.sh`) under
-`wiring/test/receivers/library/`. The library copies are the files of its move to core 1.2.0. It
-proves each recorded sha256 against its copy, so a wrong value fails a test and not a publish. The
+`wiring/test/receivers/library/`. The library copies are the files of its move to core 1.2.0. The
+suite proves each recorded sha256 against its copy, so a wrong value fails a test and not a publish. The
 failed case names the file whose recorded value differs from its copy. A copy is data that nobody
 edits, and its name does not end in `.sh`, so the lint does not read it.
 
