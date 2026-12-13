@@ -105,15 +105,19 @@ receiver that has not moved its pin keeps the table it pins, so a merge here ref
 
 To check a mirror, run the receiver's pin parser and the mirror (`CASCADE_PINS_REPO=<repo>
 .github/scripts/cascade/wiring/pins.sh`) on the same commits of its checkout and compare. For
-catalog_opm the wiring suite does this itself: it runs the copy of the catalog's reader beside the
-mirror on the same commits, and the two must print the same rows or both refuse. To check an
+catalog_opm and library the wiring suite does this itself: it runs the copy of the receiver's reader
+beside the mirror on the same commits, and the two must print the same rows or both refuse. For
+library the reader runs from a folder that holds its `pins.sh` and the `lib.sh` it sources. To check an
 allow-list, run the receiver's own cascade suite with its sandboxes kept and pass every changed path
 through the allow-list function.
 
 The wiring suite holds a byte copy of catalog_opm's three recorded files (the pin parser, the classes
-and the `cascade.sh`) under `wiring/test/receivers/catalog_opm/`. It proves each recorded sha256
-against its copy, so a wrong value fails a test and not a publish. The failed case names the file
-whose recorded value differs from its copy.
+and the `cascade.sh`) under `wiring/test/receivers/catalog_opm/`, and of library's four (the pin
+parser, the `lib.sh` it sources, the classes and the `cascade.sh`) under
+`wiring/test/receivers/library/`. The library copies are the files of its move to core 1.2.0. It
+proves each recorded sha256 against its copy, so a wrong value fails a test and not a publish. The
+failed case names the file whose recorded value differs from its copy. A copy is data that nobody
+edits, and its name does not end in `.sh`, so the lint does not read it.
 
 A receiver that moves across a core major changes the key of core in its own cascade files. The
 expected pair of a core release and the breaking check already hold for every major, so the partner

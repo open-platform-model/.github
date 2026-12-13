@@ -259,8 +259,10 @@ is_derived_path() {
 # --- what publish accepts from compute ----------------------------------------
 # The bot's own commits may change only the files the receiver's task writes.
 # The lists are read from each receiver's .tasks/cascade/cascade.sh on main
-# (catalog_opm: the file after its move to core 1, held in the suite as
-# test/receivers/catalog_opm/cascade.sh.copy; library ca7c56b, opm-controller e211da9e3433178606c6b56b735052eb7d14a2dd,
+# (catalog_opm and library: the file after the move to core 1, held in the suite
+# as test/receivers/catalog_opm/cascade.sh.copy and
+# test/receivers/library/cascade.sh.copy, the file of library's move to core
+# 1.2.0; opm-controller e211da9e3433178606c6b56b735052eb7d14a2dd,
 # cli 105cadee506e20b1b715b9a1d4158499d3b6c2cf; the last two are the origin/main
 # commits read on 2026-10-21 after the rename merges) and live here,
 # never in the receiver's tree, because publish
@@ -377,8 +379,8 @@ pins_library() {
       inb && t ~ /^}/ { done = 1 }' <<<"$f")
   fi
   if [ -n "$core" ]; then
-    [[ $core =~ $PIN_SEMVER_RE ]] || die "opmodel.dev/core@v2 at $ref reads '$core', not a v-prefixed version"
-    printf '%s\t%s\t%s\t%s\t%s\n' opmodel.dev/core@v2 core shipped "$core" need-human-review
+    [[ $core =~ $PIN_SEMVER_RE ]] || die "opmodel.dev/core@v1 at $ref reads '$core', not a v-prefixed version"
+    printf '%s\t%s\t%s\t%s\t%s\n' opmodel.dev/core@v1 core shipped "$core" need-human-review
   fi
   if [ -n "$catalog" ]; then
     [[ $catalog =~ $PIN_SEMVER_RE ]] || die "opmodel.dev/catalogs/opm@v4 at $ref reads '$catalog', not a v-prefixed version"
@@ -475,8 +477,9 @@ receiver_pins() {
 # --- the mirrors' sources -----------------------------------------------------
 # The receiver files the mirrors above copy, with the sha256 of the version on
 # main they were written from (the commits named above; for catalog_opm, the
-# three files after its move to core 1, held in the suite as the copies under
-# test/receivers/catalog_opm/; the archived sandbox's from its last main): pins.sh, the lib.sh it sources, classes, and, for the
+# three files after its move to core 1, and for library, its four files of the
+# move to core 1.2.0, each held in the suite as the copies under
+# test/receivers/<receiver>/; the archived sandbox's from its last main): pins.sh, the lib.sh it sources, classes, and, for the
 # four product receivers, the cascade.sh that publish_paths was read from.
 # publish refuses a push or recreate when the receiver's main holds another
 # version of any of them (receive-publish.sh, check_mirror), and
@@ -497,9 +500,9 @@ mirror_sources() {
       ;;
     library)
       printf '%s\n' '.tasks/cascade/pins.sh 4b18bf587622e5a06276e8f92d32ab5658494367f259e0ef50f5a024cfd84382' \
-        '.tasks/cascade/lib.sh 83cb4592f5e97e85e74c820e0efe1059486cf3d14def4814d6ed80de6f71bbd7' \
+        '.tasks/cascade/lib.sh 6e8972723694ea9a0ce4417ef4df63f5575f0336bdbf034b551da4aac0659253' \
         '.tasks/cascade/classes e9c3926e0f2b7324e4d9770b553ecac24df39273813eb33cf60716ef43f54c10' \
-        '.tasks/cascade/cascade.sh 4f0f4e44b62c9906f6780f645760729c22403bb14c6d8bf922dc02eb231e1717'
+        '.tasks/cascade/cascade.sh d9deadcbb77a9884335bede1523758591a8e75fbb070996df489bfdc015576eb'
       ;;
     opm-controller)
       printf '%s\n' '.tasks/cascade/pins.sh 8f4d185193425acd5f23ade53e20eb624b5c46998e2e0d9002d50329a09bbccc' \
