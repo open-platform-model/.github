@@ -37,11 +37,18 @@ expect "map: G3 upstreams of library" 0 "core catalog_opm" -- in_lib g3_upstream
 expect "map: G3 upstreams of catalog_opm leave out cli" 0 "core" -- in_lib g3_upstreams catalog_opm
 expect "map: expect pair for a catalog tag drops opm-" 0 "opmodel.dev/catalogs/opm@v4=v4.5.1" -- in_lib expect_pair catalog_opm opm-v4.5.1
 expect "map: expect pair for core" 0 "opmodel.dev/core@v2=v2.0.0-beta.3" -- in_lib expect_pair core v2.0.0-beta.3
+expect "map: expect pair for a core tag of major 1" 0 "opmodel.dev/core@v1=v1.2.1" -- in_lib expect_pair core v1.2.1
+expect "map: expect pair for a core tag of major 2 with a prerelease" 0 "opmodel.dev/core@v2=v2.0.0-beta.5" -- in_lib expect_pair core v2.0.0-beta.5
+expect "map: a core tag with no major has no pair" 1 "" -- in_lib expect_pair core latest
 expect "map: expect pair for library" 0 "github.com/open-platform-model/library=v1.0.0-beta.4" -- in_lib expect_pair library v1.0.0-beta.4
 expect "map: expect pair for opm-controller" 0 "github.com/open-platform-model/opm-controller=v1.0.0-beta.9" -- in_lib expect_pair opm-controller v1.0.0-beta.9
 expect "map: expect pair for the sandbox" 0 "github.com/open-platform-model/cascade-sandbox-up=v0.2.0" -- in_lib expect_pair cascade-sandbox-up v0.2.0
 expect "map: changelog source of the catalog pin" 0 "catalog_opm opm-" -- in_lib changelog_source opmodel.dev/catalogs/opm@v4
 expect "map: a third-party pin has no changelog source" 1 "" -- in_lib changelog_source cue.dev/x/k8s.io@v0
+expect "map: changelog source of core at major 1" 0 "core " -- in_lib changelog_source opmodel.dev/core@v1
+expect "map: changelog source of core at major 2" 0 "core " -- in_lib changelog_source opmodel.dev/core@v2
+expect "map: changelog source of core at major 3" 0 "core " -- in_lib changelog_source opmodel.dev/core@v3
+expect "map: a core path with no major has no changelog source" 1 "" -- in_lib changelog_source opmodel.dev/core
 expect "map: changelog source of the controller module pin" 0 "opm-controller opm_controller-" -- in_lib changelog_source opmodel.dev/modules/opm_controller@v0
 expect "map: changelog source of the controller release pin" 0 "opm-controller " -- in_lib changelog_source github.com/open-platform-model/opm-controller
 expect "map: only the sandbox receiver widens the sources" 0 "cascade-sandbox-up|" -- bash -c '. "$1"; printf "%s|%s" "$(extra_sources cascade-sandbox-down)" "$(extra_sources cli)"' _ "$WIRING/lib.sh"
@@ -93,6 +100,12 @@ expect "payload: a catalog tag without opm- dropped" 0 "1||||1 tag(s) do not mat
   pv library '{"source":"catalog_opm","tags":["v4.5.1"]}'
 expect "payload: a catalog tag" 0 "0|catalog_opm|opm-v4.5.1|opmodel.dev/catalogs/opm@v4=v4.5.1|" -- \
   pv library '{"source":"catalog_opm","tags":["opm-v4.5.1"]}'
+expect "payload: a core tag of major 1 names core at major 1" 0 "0|core|v1.2.1|opmodel.dev/core@v1=v1.2.1|" -- \
+  pv catalog_opm '{"source":"core","tags":["v1.2.1"]}'
+expect "payload: a core tag of major 2 keeps its pair" 0 "0|core|v2.0.0-beta.5|opmodel.dev/core@v2=v2.0.0-beta.5|" -- \
+  pv library '{"source":"core","tags":["v2.0.0-beta.5"]}'
+expect "payload: the last tag gives the major" 0 "0|core|v2.0.0-beta.5 v1.2.1|opmodel.dev/core@v1=v1.2.1|" -- \
+  pv catalog_opm '{"source":"core","tags":["v2.0.0-beta.5","v1.2.1"]}'
 expect "payload: unknown source" 0 '1||||source `evil` is not accepted by cascade-sandbox-down' -- \
   pv cascade-sandbox-down '{"source":"evil","tags":["@x"]}'
 expect "payload: a source from another edge" 0 '1||||source `core` is not accepted by cli' -- pv cli '{"source":"core","tags":["v2.0.0"]}'
