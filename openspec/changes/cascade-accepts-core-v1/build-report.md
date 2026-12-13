@@ -142,3 +142,12 @@ Check command: task check:commit, exit 0 at each code commit and at the docs com
 The docs commit: `ceafdaa06838bbe40f6298af9512f9827fbdc9fe`
 `docs(cascade): say how a receiver's move across a core major lands`. It changes
 `references/cascade-security.md`, in the part on keeping the mirrors in step.
+
+## Text fixed after verify
+
+Verify passed with no finding and left five leads. One lead named a sentence of this change that
+was not exact: `references/cascade-security.md` said "A recorded value that has no copy fails too",
+and the suite checks only that each recorded value equals its copy. The session of the road
+replaced the sentence with "The failed case names the file whose recorded value differs from its
+copy." The edit is text only. No verify pass read it; the test command and the check command ran
+again after it, and the result review names it. The other four leads are left as they are.

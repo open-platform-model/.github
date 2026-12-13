@@ -112,8 +112,8 @@ through the allow-list function.
 
 The wiring suite holds a byte copy of catalog_opm's three recorded files (the pin parser, the classes
 and the `cascade.sh`) under `wiring/test/receivers/catalog_opm/`. It proves each recorded sha256
-against its copy, so a wrong value fails a test and not a publish. A recorded value that has no copy
-fails too.
+against its copy, so a wrong value fails a test and not a publish. The failed case names the file
+whose recorded value differs from its copy.
 
 A receiver that moves across a core major changes the key of core in its own cascade files. The
 expected pair of a core release and the breaking check already hold for every major, so the partner
