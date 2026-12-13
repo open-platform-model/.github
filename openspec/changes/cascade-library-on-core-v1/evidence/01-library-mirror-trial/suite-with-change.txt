@@ -1,0 +1,13 @@
+PASS mirror: library on core 1, core labelled need-human-review
+PASS mirror: library and its copy agree on core 1, by commit and by WORKTREE
+PASS mirror: library and its copy agree on a constant of core 2
+PASS mirror: library with no loader file reports no core row
+PASS mirror: library and its copy agree with no loader file
+PASS mirror: library refuses a malformed core version
+PASS mirror: library and its copy both refuse a malformed core version, with the same text
+PASS mirror: library's recorded .tasks/cascade/pins.sh is the sha256 of its copy
+PASS mirror: library's recorded .tasks/cascade/lib.sh is the sha256 of its copy
+PASS mirror: library's recorded .tasks/cascade/classes is the sha256 of its copy
+PASS mirror: library's recorded .tasks/cascade/cascade.sh is the sha256 of its copy
+PASS mirror: library records four files
+958 passed, 0 failed

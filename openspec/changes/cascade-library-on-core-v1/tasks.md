@@ -1,0 +1,16 @@
+# Tasks
+
+Gates for the section (the repo's Validation Gates): `shellcheck` on every `*.sh` under
+`.github/scripts/` and on the test stand-ins; `actionlint` on `.github/workflows/*.yml`;
+`bash .github/scripts/cascade/test/run.sh` and `bash .github/scripts/cascade/wiring/test/run.sh`;
+`openspec validate --all --strict`. All run offline. Every path below is under
+`.github/scripts/cascade/wiring/`, apart from the evidence of the change and the reference file.
+
+## 1. Library's mirror follows its move to core 1
+
+- [ ] 1.1 Copy the four evidence files of the change into `test/receivers/library/`, byte for byte: `evidence/01-library-mirror-trial/library-pins.sh.copy` as `pins.sh.copy`, `library-lib.sh.copy` as `lib.sh.copy`, `library-classes.copy` as `classes.copy` and `library-cascade.sh.copy` as `cascade.sh.copy`. Verify: `sha256sum` of the four new files prints the four values of `evidence/01-library-mirror-trial/library-files-sha256.txt`.
+- [ ] 1.2 In `test/cases/bound.sh`, in the part on the pin mirrors, give the existing case of library a tree whose constant is `opmodel.dev/core@v1.2.0` and whose parity module pins the opm catalog at `v4.9.0`, for the scenario "Library on core 1", and add cases for "A library tree with no loader file" and "A malformed core version of library". Lay `pins.sh.copy` and `lib.sh.copy` side by side in the fixture folder, as `pins.sh` and `lib.sh`, and run that reader beside the mirror on the same commits, for the scenarios "The copy and the mirror agree on library on core 1" (by the commit and by `WORKTREE`), "The copy and the mirror agree on a constant that names core 2", "The copy and the mirror agree on a tree with no loader file" and "The copy and the mirror both refuse a malformed version of library". `evidence/01-library-mirror-trial/trial-cases.sh.txt` drafts them.
+- [ ] 1.3 In `test/cases/bound.sh`, give the helper that prints each recorded path whose sha256 differs from its copy the receiver as an argument, and pass `catalog_opm` in its three existing cases. Add one case for each of the four recorded files of library and one for their count, for the scenario "Each recorded value of library is the sha256 of its copy", and one case for "A recorded value of library that no copy has", which runs the helper on a copy of `lib.sh` with the value of library's `.tasks/cascade/lib.sh` changed and gets that path. In `test/cases/static.sh`, add the case of the scenario "The folder of library's copies holds no script name".
+- [ ] 1.4 In `lib.sh`, set the two texts of `pins_library` that name core and the two values of `mirror_sources library` as the section "The rules" of `design.md` gives them, and correct the comment above `publish_paths` and the comment of the mirror sources so that both say where the files of library come from. Verify: the cases of 1.2 and 1.3 pass, and `shellcheck` is clean on `lib.sh`.
+- [ ] 1.5 In `references/cascade-security.md`, in the part on keeping the mirrors in step, work through the lists New and Changed of the section "Docs" of `design.md`. Verify: the text on how a mirror is checked and the text on the copies of the suite both name library beside catalog_opm.
+- [ ] 1.6 Run every gate. Verify: all four are green.

@@ -1,0 +1,750 @@
+idea: "The org workflow repo follows library's move to core at major 1: the copy of library's pin reader names the core row at major 1, and the recorded checksums of library's cascade files are those of the moved files"
+idea_history: []
+claims:
+  - id: "c1"
+    claim: "In the copy of library's pin reader, only the row key and the refusal text name core at major 2; the code that reads the Go constant fits every major"
+    mark: true
+    source: ".github/scripts/cascade/wiring/lib.sh:366"
+    read_at: "bb1a288"
+  - id: "c2"
+    claim: "The org repo records the checksums of four library cascade files: pins.sh, lib.sh, classes and cascade.sh"
+    mark: true
+    source: ".github/scripts/cascade/wiring/lib.sh:502"
+    read_at: "bb1a288"
+  - id: "c3"
+    claim: "The planned lib.sh and cascade.sh of library's move have the sha256 values 6e89...9253 and d9de...76eb that the library plan names"
+    mark: true
+    source: "evidence/01-library-mirror-trial"
+    read_at: "bb1a288"
+  - id: "c4"
+    claim: "Library's pins.sh and classes on its main equal the rows that the org repo records today, and library's move leaves both files as they are"
+    mark: true
+    source: "evidence/01-library-mirror-trial"
+    read_at: "bb1a288"
+  - id: "c5"
+    claim: "A scheduled job of the org repo compares the recorded checksums with library's main, so it fails between the merge of this change and the merge of library's move"
+    mark: true
+    source: ".github/scripts/cascade/wiring/mirror-drift.sh:36"
+    read_at: "bb1a288"
+  - id: "c6"
+    claim: "No repo that pins the org workflows at an older commit reads the new rows before it moves its pin"
+    mark: true
+    source: ".github/scripts/cascade/wiring/receive-publish.sh:155"
+    read_at: "bb1a288"
+  - id: "c7"
+    claim: "The wiring suite holds a mirror case with byte copies only for the catalog, and none for library"
+    mark: true
+    source: ".github/scripts/cascade/wiring/test/cases/bound.sh:441"
+    read_at: "bb1a288"
+  - id: "c8"
+    claim: "A change that touches wiring/lib.sh touches both cascade actions, so the canary rule applies, and the catalog's canary of the last change ends only with its first live notify run"
+    mark: false
+    source: "references/cascade-pinning.md:95"
+    read_at: "bb1a288"
+  - id: "c9"
+    claim: "The mirror check of the wiring suite fails with the name of the file when a recorded checksum differs from its copy"
+    mark: true
+    source: ".github/scripts/cascade/wiring/test/cases/bound.sh:477"
+    read_at: "bb1a288"
+  - id: "c10"
+    claim: "With every receiver live and a change of both actions, no other repo moves its pin until the canary's first live publish run and its first live notify run on the new pin have succeeded"
+    mark: true
+    source: "references/cascade-pinning.md:95"
+    read_at: "bb1a288"
+  - id: "c11"
+    claim: "A receiver's publish job runs only for a plan whose action is push, recreate, close, conflict or too_long, so a run with nothing to move makes no live publish"
+    mark: true
+    source: "evidence/01-library-mirror-trial"
+    read_at: "bb1a288"
+  - id: "c12"
+    claim: "Library's own pin reader takes the core key from its lib.sh and the version from the text behind core@ in the Go constant, so for a constant of another major it prints a row under the key of major 1 with that version, and it refuses only a version that is not v-prefixed"
+    mark: true
+    source: "evidence/01-library-mirror-trial"
+    read_at: "bb1a288"
+  - id: "c13"
+    claim: "Library, cli, opm-controller and core pin the org workflows at 70abeb08, catalog_opm pins bb1a288e, and all four receivers have CASCADE_DRY_RUN set to false"
+    mark: true
+    source: "evidence/01-library-mirror-trial"
+    read_at: "bb1a288"
+  - id: "c14"
+    claim: "A static case of the wiring suite fails when a file named *.sh stands under wiring/test/receivers"
+    mark: true
+    source: ".github/scripts/cascade/wiring/test/cases/static.sh:292"
+    read_at: "bb1a288"
+  - id: "c15"
+    claim: "The security reference says what a partner change of a receiver's move holds, that it merges first, and that the receiver that moves is the canary"
+    mark: true
+    source: "references/cascade-security.md:118"
+    read_at: "bb1a288"
+  - id: "c16"
+    claim: "The planned library files are the result of library's planned patch on its main at cefa0d12"
+    mark: true
+    source: "evidence/01-library-mirror-trial"
+    read_at: "bb1a288"
+  - id: "c17"
+    claim: "The requirement on the mirrored pins report names only catalog_opm's core key today, and this change adds library's"
+    mark: true
+    source: "openspec/specs/cascade-receive/spec.md:680"
+    read_at: "bb1a288"
+  - id: "c18"
+    claim: "Publish reads the pins of a receiver at the merge base of origin/main and the new tip, and at the new tip"
+    mark: true
+    source: ".github/scripts/cascade/wiring/receive-publish.sh:209"
+    read_at: "bb1a288"
+  - id: "c19"
+    claim: "Library's planned cascade task writes the same paths as today, so library's allow-list needs no change"
+    mark: true
+    source: "evidence/01-library-mirror-trial"
+    read_at: "bb1a288"
+critical:
+  - behaviour: "The mirrored pins report matches the receiver's"
+    criterion: "security"
+    why: "Publish names and checks only the pins that the copy reports, so a copy that names library's core pin under another key lets a moved core pin pass with no tag check under its true name."
+    by: "agent"
+    at: "2026-12-13T14:21:12Z"
+    dropped_by: "agent"
+    dropped_why: "The change adds a requirement of its own for library's mirror and leaves this one as it is, so the mark moves to the new requirement."
+    dropped_at: "2026-12-13T14:26:37Z"
+  - behaviour: "The wiring suite holds library's mirrored files"
+    criterion: "security"
+    why: "The recorded sha256 decide when publish refuses to push for a repo whose cascade files changed, so a wrong value opens or blocks the push path of library."
+    by: "agent"
+    at: "2026-12-13T14:21:13Z"
+    dropped_by: null
+    dropped_why: null
+    dropped_at: null
+  - behaviour: "The mirror of library names its core pin at major 1"
+    criterion: "security"
+    why: "Publish names and checks only the pins that the copy reports, so a copy that names library's core pin under another key than library's own reader lets a moved core pin pass with no tag check under its true name."
+    by: "agent"
+    at: "2026-12-13T14:26:38Z"
+    dropped_by: null
+    dropped_why: null
+    dropped_at: null
+entries:
+  - id: "q1"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "question"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-13T14:19:26Z"
+    question: "Does the org workflow repo follow library's move to core 1, and which of the two changes merges first?"
+    background: "Library moves from core at major 2 to core 1.2.0, and its plan is approved. The org workflow repo holds a copy of library's pin reader and the sha256 of four of library's cascade files. The publish step refuses to push for a repo whose files differ from the values of the commit that the repo pins."
+    options:
+      a: "Yes: the copy of library's pin reader and its recorded files follow the move, and this change merges before library's move, which then pins its commit"
+      b: "Library's move merges alone, and the copy and the recorded files are refreshed after it"
+    pros:
+      a: "No push of library's cascade is ever refused, because library's files and its pin change in one squash commit"
+      b: "One change less before library's move can merge"
+    cons:
+      a: "The daily drift check of this repo is red for library until library's move has merged"
+      b: "Every push and recreate of library's cascade is refused until the refresh, and the pull request text names no true core pin"
+    recommended: "a"
+    reason: "The approved road asks for the refresh, and the security reference of this repo says that the partner change merges first."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: "a"
+    predicted_outcome: "One change in this repo, merged before library's move pins its commit"
+    answer:
+      choice: "a"
+      text: null
+      why: "The approved road says: After each move, the cascade mirror of that repo is refreshed in the org workflow repo. The owner approved the plan of library's move on 2026-12-13, whose last slice pins the commit of this change."
+      by: "owner"
+      rule: null
+      at: "2026-12-13T14:19:26Z"
+    thoughts: "The order of the two merges is a written rule of this repo since the partner change of the catalog's move."
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null
+  - id: "q2"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-13T14:19:26Z"
+    question: "What does this change hold, and what stays out of it?"
+    options:
+      a: "Library only: the two texts of the copy of its pin reader that name core, its two changed rows of the table of recorded files, byte copies of its four recorded files with their cases in the wiring suite, and the reference text"
+      b: "Library, opm-controller and cli in one change"
+      c: "Library, with a copy of each pin reader that accepts core at both majors"
+    cons:
+      b: "The plans of the moves of opm-controller and cli do not exist, so the bytes of their files are not fixed, and a recorded value with no fixed file can not be proven"
+      c: "A copy that reports a row that the repo's own reader does not report breaks the rule that both report the same rows, and the recorded values must follow each repo's files anyway"
+    recommended: "a"
+    reason: "The security reference says what the partner change of a move holds, and nothing more. The expected pair of a core release and the breaking check hold for every major already."
+    predicted_answer: null
+    predicted_outcome: "One slice; the diff touches wiring/lib.sh, the wiring suite and one reference file, and no workflow, action or allow-list"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:19:26Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q3"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-13T14:19:26Z"
+    question: "What changes for a repo that has not moved its pin of the org workflows?"
+    options:
+      a: "Nothing: each repo runs the wiring code of the commit that it pins. Library gets the new copy and the new rows when its own move pins this change"
+    cons: null
+    recommended: "a"
+    reason: "The publish step and the pin report run at the pinned commit; only the daily drift check of this repo reads its own main. Read in receive-publish.sh and mirror-drift.sh."
+    predicted_answer: null
+    predicted_outcome: "No cascade run of catalog_opm, opm-controller, cli or core changes"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:19:26Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q4"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-13T14:19:26Z"
+    question: "Which title type does the pull request take?"
+    options:
+      a: "feat(cascade): the change is behaviour that another repo calls, and nothing in this repo releases"
+    cons: null
+    recommended: "a"
+    reason: "The repo guide gives the types and the scopes."
+    predicted_answer: null
+    predicted_outcome: "none"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "AGENTS.md"
+      at: "2026-12-13T14:19:26Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q5"
+    type: "decision"
+    phase: "idea"
+    scope: "flow"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-13T14:19:27Z"
+    question: "Where is the work tracked?"
+    options:
+      a: "As a part of the tracker issue of the road to version 1 of the tools, open-platform-model/.github#38, and as no line of an enhancement"
+      b: "As an entry of the enhancement store"
+    cons:
+      b: "The move is a step of an approved road, and no feature of several repos with a design record of its own"
+    recommended: "a"
+    reason: "The parent session of the road named the tracker, and the proposal says None under Enhancement."
+    predicted_answer: null
+    predicted_outcome: "none"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:19:27Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q6"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-13T14:20:57Z"
+    question: "Which parts does the change have?"
+    options:
+      a: "Two parts in the wiring library and its suite: library's pin mirror, and the recorded files of library. Two more parts are not proven by a test: publish for a plan of library, and what GitHub runs"
+      b: "One part: the mirror of library, with the copy of the reader and the table together"
+    cons:
+      b: "The copy of the reader and the table fail in different ways and have different tests: a wrong row of the reader names a wrong pin, and a wrong value of the table refuses or lets through a push"
+    recommended: "a"
+    reason: "The partner change of the catalog's move has the same parts, and the cases of the suite are laid out by them."
+    predicted_answer: null
+    predicted_outcome: "The seam map has two rows with tests and two rows that say Not proven by a test"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:57Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q7"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-13T14:20:57Z"
+    question: "Where do the tests of library's pin mirror go?"
+    options:
+      a: "The pins script of the wiring library with library as the repo, held against a byte copy of library's own pin reader and of the lib.sh that it sources, both run on the same small git repos"
+    cons: null
+    recommended: "a"
+    reason: "The security reference names the mirror case of the receiver with a byte copy of its recorded files, as for catalog_opm. It catches the core row under the key of major 1, a tree with no loader file, a version that is not v-prefixed, and any row on which the copy and library's reader differ. It misses that the copies in the suite are the files on library's main."
+    predicted_answer: null
+    predicted_outcome: "The wiring suite passes with cases in which the copy and library's reader print the same rows, and one existing case of library changes its fixture"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "references/cascade-security.md"
+      at: "2026-12-13T14:20:57Z"
+    thoughts: null
+    evidence: "evidence/01-library-mirror-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q8"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-13T14:20:57Z"
+    question: "Where do the tests of the recorded files of library go?"
+    options:
+      a: "The table of recorded files, read from the wiring library, held against the sha256 of the byte copies of library's four files in the suite"
+    cons: null
+    recommended: "a"
+    reason: "The security reference says that the suite proves each recorded sha256 against its copy, so a wrong value fails a test and not a publish. It catches a recorded value that is not the sha256 of its copy and a copy that the lint would read. It misses that the copies are the files on library's main: library's build holds its files against the values of its plan, and the daily drift check shows it after both merges."
+    predicted_answer: null
+    predicted_outcome: "The wiring suite passes with one case for each of the four recorded files of library"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "references/cascade-security.md"
+      at: "2026-12-13T14:20:57Z"
+    thoughts: null
+    evidence: "evidence/01-library-mirror-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q9"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-13T14:20:57Z"
+    question: "What proves the text and the tag check of publish for a plan of library on core 1?"
+    options:
+      a: "Not proven by a test: the suite runs publish only as the sandbox repo. The one input of publish that this change alters, the pin report, is proven through library's pin mirror"
+      b: "A second toy repo with library's layout, so that publish runs as library"
+    cons:
+      b: "A new fixture repo with library's loader file, module files and allow-list, for a change of two texts; the partner change of the catalog's move left the same gap for the same reason"
+    recommended: "a"
+    reason: "Publish judges every path by the receiver's allow-list, so a run as library needs a toy repo with library's layout. The change alters no code of publish."
+    predicted_answer: null
+    predicted_outcome: "The seam map holds a row that says Not proven by a test for publish as library"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:57Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The text and the tag check of publish for library's core pin at major 1 first meet real code at library's first live publish on the new pin."
+    observed: null
+  - id: "q10"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-13T14:20:57Z"
+    question: "What proves that GitHub runs the change as the suite does?"
+    options:
+      a: "Not proven by a test: the rollout of the pin rule proves it, with library as the canary: the dry-run checks, then its first live notify and its first live publish on the new pin"
+      b: "A run in the sandbox repos"
+    cons:
+      b: "The pin rule says that no sandbox proves a change of the cascade, and the sandbox receiver is archived"
+    recommended: "a"
+    reason: "The pin rule of this repo is the procedure, and the security reference names the receiver that moves as the canary of its partner change."
+    predicted_answer: null
+    predicted_outcome: "The proposal lists the rollout under the owner steps, and no task makes it"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:57Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q11"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-13T14:20:57Z"
+    question: "What is red between the merge of this change and the merge of library's move?"
+    options:
+      a: "Only the daily drift check of this repo, for two files of library: its lib.sh and its cascade.sh. No push and no recreate of any repo is refused, because each repo compares its main with the table of the commit that it pins"
+    cons: null
+    recommended: "a"
+    reason: "The security reference says so for every partner change, and the code agrees: the drift script reads the table of this repo's main, publish reads the table of the pinned commit, and library, cli, opm-controller and core pin an older commit."
+    predicted_answer: null
+    predicted_outcome: "The first daily drift run after the merge prints two DRIFT lines for library and twelve ok lines"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "references/cascade-security.md"
+      at: "2026-12-13T14:20:57Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q12"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q11"
+    replaces: null
+    asked: "2026-12-13T14:20:58Z"
+    question: "Library's move pins this change while the canary of the last change, catalog_opm, has had no live publish on its pin. What does the plan do about it?"
+    options:
+      a: "The plan names the conflict under the owner steps and leaves the order to the owner. No task of this change moves a pin"
+      b: "The plan changes the pin rule, so that a repo that moves across a core major may pin while another canary is open"
+      c: "The plan adds a task that waits for the catalog's first live publish"
+    cons:
+      b: "It makes a written safety rule weaker, which is the owner's decision and stands outside the list of this change"
+      c: "A task of this repo can not wait for an event of another repo, and no pin of the catalog moves before the next cli release"
+    recommended: "a"
+    reason: "The merge of this change moves no pin, so it breaks no rule. The pin move is a step of library's move, which the session of the road runs on the owner's word."
+    predicted_answer: null
+    predicted_outcome: "The proposal holds the conflict in its owner steps, and the report to the parent session names it as a point for the owner"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:58Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "If the owner wants the pin rule changed for a repo that moves across a core major, this change gains a reference edit and a spec delta that it does not hold now."
+    observed: null
+  - id: "q13"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q7"
+    replaces: null
+    asked: "2026-12-13T14:20:58Z"
+    question: "What does the copy of library's pin reader print after the change?"
+    options:
+      a: "The core row under the key opmodel.dev/core@v1, with the version that the Go constant names, whatever major that version has. The refusal of a version that is not v-prefixed names the same key. The code that reads the constant stays as it is"
+      b: "The key takes its major from the text of the constant"
+      c: "The copy refuses a constant of another major"
+    cons:
+      b: "Library's own reader takes the key from its own lib.sh, so for a commit before the move the two would print different rows, which breaks the rule that both report the same rows"
+      c: "Library's own reader prints a row for such a constant, so the copy would refuse a commit that the repo's own reader accepts"
+    recommended: "a"
+    reason: "The copy prints what library's reader prints, its odd cases included. The trial ran both on the same commits."
+    predicted_answer: null
+    predicted_outcome: "The copy and library's reader print the same rows on a constant of core 1, on a constant of core 2 and with no loader file, and both refuse the version 1.2 with the same text"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:58Z"
+    thoughts: null
+    evidence: "evidence/01-library-mirror-trial"
+    leads_to: "none"
+    doubt: "For a commit of library before its move, both readers print a core 2 version under the key of major 1, so if publish on the new pin ever reads such a commit, the pull request text names the wrong core line."
+    observed: null
+  - id: "q14"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q8"
+    replaces: null
+    asked: "2026-12-13T14:20:58Z"
+    question: "Where do the byte copies of library's files stand, and under which names?"
+    options:
+      a: "In the wiring suite, under .github/scripts/cascade/wiring/test/receivers/library/, as pins.sh.copy, lib.sh.copy, classes.copy and cascade.sh.copy"
+    cons: null
+    recommended: "a"
+    reason: "The spec of the suite says that no lint reads a copy as a script of this repo, and a static case fails for a file named *.sh under the receivers folder. The catalog's copies have the same form."
+    predicted_answer: null
+    predicted_outcome: "The static case of the suite passes with the new folder"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "openspec/specs/cascade-resolver-checks/spec.md"
+      at: "2026-12-13T14:20:58Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q15"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q7"
+    replaces: null
+    asked: "2026-12-13T14:20:58Z"
+    question: "How does the copy of library's reader find the lib.sh that it sources?"
+    options:
+      a: "The case copies pins.sh.copy and lib.sh.copy into its fixture folder under their real names, side by side, and runs the reader from there"
+      b: "A file named lib.sh stands beside the copies"
+      c: "The case rewrites the source line of the reader"
+    cons:
+      b: "A static case of the suite fails for any file named *.sh under the receivers folder, and the lint would read it"
+      c: "The reader that runs is then no byte copy of library's file"
+    recommended: "a"
+    reason: "Library's reader sources the lib.sh of its own folder. The trial ran the two copies this way."
+    predicted_answer: null
+    predicted_outcome: "The cases of library's reader run with no file of the suite renamed"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:58Z"
+    thoughts: null
+    evidence: "evidence/01-library-mirror-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q16"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q8"
+    replaces: null
+    asked: "2026-12-13T14:20:58Z"
+    question: "When are the bytes of the copies fixed, and from where does the build take them?"
+    options:
+      a: "In this plan: the evidence folder of the change holds the four files, two as they are on library's main and two as library's approved plan fixes them, and the build copies them byte for byte"
+      b: "The build reads the files from library's branch when it runs"
+    cons:
+      b: "The branch can change between the plan and the build, so the owner would review other bytes than the build records"
+    recommended: "a"
+    reason: "The sha256 of the two planned files equal the values of library's plan, and the two planned files are the result of library's planned patch on its main. Measured in the trial."
+    predicted_answer: null
+    predicted_outcome: "sha256sum of the four copies in the suite prints the four values of the evidence file"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:58Z"
+    thoughts: null
+    evidence: "evidence/01-library-mirror-trial"
+    leads_to: "none"
+    doubt: "A fix round of library's build that changes one byte of its lib.sh or its cascade.sh after this change merged makes a recorded value and its copy wrong, and a second change here must merge before library can pin."
+    observed: null
+  - id: "q17"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q8"
+    replaces: null
+    asked: "2026-12-13T14:20:58Z"
+    question: "How do the cases hold library's recorded values against its copies?"
+    options:
+      a: "Through the helper of the catalog's cases, which takes the receiver as an argument from now on. The moves of opm-controller and cli then add copies and cases, and no new helper"
+      b: "Through a second helper for library"
+      c: "Through copies and cases for opm-controller and cli too, from their files of today"
+    cons:
+      b: "Two helpers with one body, and two more with the next two moves"
+      c: "Their files change with their own moves, so the copies would be replaced soon, and the bytes of their moves are not fixed"
+    recommended: "a"
+    reason: "It is the one thing that can be written once for every receiver without the bytes of its files. The trial ran a helper of this form."
+    predicted_answer: null
+    predicted_outcome: "The three cases of the catalog's recorded files pass through the same helper as the four of library"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:58Z"
+    thoughts: null
+    evidence: "evidence/01-library-mirror-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q18"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-13T14:20:59Z"
+    question: "In which files do the new cases stand?"
+    options:
+      a: "Beside the cases that they extend: the mirror and the recorded files in cases/bound.sh, where the one existing case of library gets a tree on core 1, and the check of the folder in cases/static.sh"
+    cons: null
+    recommended: "a"
+    reason: "The suite sources its case files in a fixed order, and the mirror cases of every receiver stand in one part of cases/bound.sh."
+    predicted_answer: null
+    predicted_outcome: "No new case file"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:59Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q19"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-13T14:20:59Z"
+    question: "Where does the text land that says where library's files come from?"
+    options:
+      a: "In the two comments of wiring/lib.sh that name the commits the mirrors were read from, and in references/cascade-security.md, in the part that keeps the mirrors in step: the suite holds byte copies for catalog_opm and library and runs each reader beside its mirror"
+    cons: null
+    recommended: "a"
+    reason: "The comment above the allow-lists names a commit of library that no longer matches its cascade.sh, and the reference text names only catalog_opm as a receiver with copies."
+    predicted_answer: null
+    predicted_outcome: "The docs writer finds two parts of the reference to change, by the words To check a mirror and The wiring suite holds a byte copy"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:59Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q20"
+    type: "decision"
+    phase: "idea"
+    scope: "slices"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-13T14:20:59Z"
+    question: "How is the change cut into slices?"
+    options:
+      a: "One slice: library's mirror follows its move to core 1. The copy of the reader, the two rows, the four copies and their cases are true only together"
+      b: "Two slices: the copy of the reader first, then the recorded files"
+    cons:
+      b: "After the first slice the copy would name core at major 1 while the table still records library's old lib.sh, a state that no repo may pin"
+    recommended: "a"
+    reason: "A change of one slice is not cut. Its tests go through both rows of the seam map."
+    predicted_answer: null
+    predicted_outcome: "One task section, which ends with every validation gate green"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-13T14:20:59Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
