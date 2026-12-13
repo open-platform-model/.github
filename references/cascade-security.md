@@ -99,12 +99,39 @@ make. A human PR from that branch does not help, since only the bot's own PR cou
 A receiver change to its `cascade.sh` (or to what its task writes), its pin parser, the `lib.sh` it
 sources or its classes needs the matching change here (mirror, allow-list and hash) merged first. The
 receiver's change should carry its pin bump to that `.github` commit, so both land together. Until
-both have, `publish` refuses that receiver's plans, which is the intended fail-closed state.
+both have, `publish` refuses that receiver's plans, which is the intended fail-closed state. The
+refusal compares the receiver's `main` with the table of the commit that the receiver pins. A
+receiver that has not moved its pin keeps the table it pins, so a merge here refuses none of them.
 
 To check a mirror, run the receiver's pin parser and the mirror (`CASCADE_PINS_REPO=<repo>
-.github/scripts/cascade/wiring/pins.sh`) on the same commits of its checkout and compare. To check an
+.github/scripts/cascade/wiring/pins.sh`) on the same commits of its checkout and compare. For
+catalog_opm the wiring suite does this itself: it runs the copy of the catalog's reader beside the
+mirror on the same commits, and the two must print the same rows or both refuse. To check an
 allow-list, run the receiver's own cascade suite with its sandboxes kept and pass every changed path
 through the allow-list function.
+
+The wiring suite holds a byte copy of catalog_opm's three recorded files (the pin parser, the classes
+and the `cascade.sh`) under `wiring/test/receivers/catalog_opm/`. It proves each recorded sha256
+against its copy, so a wrong value fails a test and not a publish. The failed case names the file
+whose recorded value differs from its copy.
+
+A receiver that moves across a core major changes the key of core in its own cascade files. The
+expected pair of a core release and the breaking check already hold for every major, so the partner
+change here holds only:
+
+- the copy of that receiver's pin parser in `wiring/lib.sh`, edited to print what the receiver's own
+  parser prints after the move;
+- the rows of the table for each recorded file of that receiver whose bytes change;
+- the mirror case of that receiver, with a byte copy of its recorded files in the suite, as for
+  catalog_opm.
+
+The partner change merges first. The receiver's move then merges, and it carries its new files and its
+new pin in one squash commit. Between the two merges only the daily mirror-drift run is red, and it
+names the changed files of that receiver. No publish is refused in that time, because each receiver
+compares with the table of the commit that it pins. The other order must not be used: a receiver whose
+new files merge with the old pin has every push and recreate refused, and its pin copy names no core
+pin. When both merges fall between two daily runs, no run is red. Each such change touches
+`wiring/lib.sh`, so the pin rule asks for a canary: the receiver that moves.
 
 ## Residual risk
 

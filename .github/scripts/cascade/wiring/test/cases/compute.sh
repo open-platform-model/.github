@@ -356,6 +356,48 @@ compute "${COMPUTE_STEPS[@]}"
 check "labels: an API error adds no label and warns" bash -c '
   [ "$2" = 0 ] && [ "$(jq -r ".labels|join(\",\")" "$1")" = deps-cascade ] && grep -q "breaking check could not read" "$3"' _ "$CASCADE_T/plan.json" "$RC" "$GITHUB_STEP_SUMMARY"
 
+# The breaking check of a pin of core, run as catalog_opm: a toy pin reader
+# reports its one version under the key of TOY_KEY, and the core releases come
+# from the gh stand-in.
+core_rel_args() { printf '%s\n' api --paginate repos/open-platform-model/core/releases --jq '.[] | select(.draft | not) | [.tag_name, ((.body // "") | test("BREAKING CHANGES"))] | @tsv'; }
+CORE_PINS='#!/usr/bin/env bash
+set -euo pipefail
+ref="$1"
+cd "$(git rev-parse --show-toplevel)"
+if [ "$ref" = WORKTREE ]; then
+  [ -f UPSTREAM_VERSION ] || exit 0
+  v=$(cat UPSTREAM_VERSION)
+else
+  v=$(git show "$ref:UPSTREAM_VERSION" 2>/dev/null) || exit 0
+fi
+printf "%s\t%s\t%s\t%s\t%s\n" "$TOY_KEY" core shipped "$v" ""'
+# shellcheck disable=SC2054
+CORE_PR_LIST=(pr list -R open-platform-model/catalog_opm --head deps/cascade --base main --state open --json number,title,body,labels,headRefOid,isCrossRepository,headRepositoryOwner,author)
+# core_case <key> <from> <to> <core releases tsv>: one compute run as catalog_opm.
+core_case() {
+  local args
+  new_fx; mk_toy
+  seed_commit main human .tasks/cascade/pins.sh "$CORE_PINS" "toy: pins with a core key"
+  seed_commit main human UPSTREAM_VERSION "$2" "toy: core at $2"
+  fresh_checkout
+  printf '%s\n' "$3" >"$TOY_TARGET"
+  gh_fx 0 '[]' -- "${CORE_PR_LIST[@]}"
+  gh_accept "api --paginate repos/open-platform-model/*/releases --jq *"
+  mapfile -t args < <(core_rel_args)
+  gh_fx 0 "$4" -- "${args[@]}"
+  TOY_KEY="$1" CASCADE_REPO=catalog_opm compute "${COMPUTE_STEPS[@]}"
+}
+export TOY_KEY
+core_case opmodel.dev/core@v1 v1.2.0 v1.2.2 $'v2.0.0-beta.5\ttrue\nv1.2.2\tfalse\nv1.2.1\ttrue\nv1.2.0\ttrue'
+check "labels: a breaking core release inside major 1 counts for a pin of core at major 1" bash -c '
+  [ "$1" = 0 ] && [ "$2" = "deps-cascade,deps-cascade:breaking" ]' _ "$RC" "$(plan '.labels | join(",")')"
+core_case opmodel.dev/core@v1 v1.2.0 v1.2.2 $'v2.0.0-beta.5\ttrue\nv1.2.2\tfalse\nv1.2.1\tfalse\nv1.2.0\ttrue'
+check "labels: breaking core releases outside the range do not count, another major included" bash -c '
+  [ "$1" = 0 ] && [ "$2" = "deps-cascade" ]' _ "$RC" "$(plan '.labels | join(",")')"
+core_case opmodel.dev/core@v2 v2.0.0-beta.4 v2.0.0-beta.6 $'v2.0.0-beta.6\tfalse\nv2.0.0-beta.5\ttrue\nv1.2.1\ttrue'
+check "labels: a pin of core at major 2 keeps its breaking check (guard)" bash -c '
+  [ "$1" = 0 ] && [ "$2" = "deps-cascade,deps-cascade:breaking" ]' _ "$RC" "$(plan '.labels | join(",")')"
+
 # --- too long -----------------------------------------------------------------
 new_fx; mk_toy
 bot_branch v0.2.0

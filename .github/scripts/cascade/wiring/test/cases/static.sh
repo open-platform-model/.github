@@ -286,3 +286,9 @@ for sbx in "$ORG_ROOT"/openspec/changes/add-release-cascade-workflows/sandbox \
   check "static: the sandbox callers pin every cascade reference to one full SHA" bash -c '[[ $1 =~ ^[0-9a-f]{40}$ ]]' _ "$refs"
   check "static: the sandbox callers name no org-github-ref" bash -c '! grep -rn "org-github-ref" "$1"' _ "$sbx"
 done
+
+# The lint lists every *.sh under .github/scripts/ (task lint:shell); the
+# catalog's copies are data, so none of them may carry that name.
+check "static: the lint reads none of the catalog's copies" bash -c '
+  [ -d "$1/.github/scripts/cascade/wiring/test/receivers/catalog_opm" ] &&
+  ! find "$1/.github/scripts" -name "*.sh" | grep -q "/wiring/test/receivers/"' _ "$ORG_ROOT"

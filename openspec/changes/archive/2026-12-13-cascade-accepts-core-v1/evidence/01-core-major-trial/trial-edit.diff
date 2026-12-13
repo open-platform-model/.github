@@ -1,0 +1,53 @@
+diff --git a/.github/scripts/cascade/wiring/lib.sh b/.github/scripts/cascade/wiring/lib.sh
+index 23bb8d3..c002fe7 100644
+--- a/.github/scripts/cascade/wiring/lib.sh
++++ b/.github/scripts/cascade/wiring/lib.sh
+@@ -159,10 +159,15 @@ valid_tag() {
+   [[ $2 =~ $re ]] && [[ $2 =~ $RESOLVER_TAG_RE ]]
+ }
+ 
+-# expect_pair <source> <tag>: the CASCADE_EXPECT pair for that release.
++# expect_pair <source> <tag>: the CASCADE_EXPECT pair for that release. A
++# core tag names its own module major (v1.2.1 is opmodel.dev/core@v1): core
++# releases two majors, and a receiver looks the pair up by the key it pins.
+ expect_pair() {
+   case "$1" in
+-    core) printf 'opmodel.dev/core@v2=%s' "$2" ;;
++    core)
++      [[ $2 =~ ^(v[0-9]+)\. ]] || return 1
++      printf 'opmodel.dev/core@%s=%s' "${BASH_REMATCH[1]}" "$2"
++      ;;
+     catalog_opm) printf 'opmodel.dev/catalogs/opm@v4=%s' "${2#opm-}" ;;
+     library | opm-controller | cli | cascade-sandbox-up) printf 'github.com/open-platform-model/%s=%s' "$1" "$2" ;;
+     *) return 1 ;;
+@@ -173,7 +178,8 @@ expect_pair() {
+ # exit 1 for a pin that is not a cascade repo's.
+ changelog_source() {
+   case "$1" in
+-    opmodel.dev/core@v2) echo "core " ;;
++    # Any major, as the resolver's tag_source reads it: core releases v1 and v2.
++    opmodel.dev/core@v[0-9]*) echo "core " ;;
+     opmodel.dev/catalogs/opm@v4) echo "catalog_opm opm-" ;;
+     github.com/open-platform-model/library) echo "library " ;;
+     github.com/open-platform-model/opm-controller) echo "opm-controller " ;;
+@@ -338,7 +344,7 @@ pin_blob() {
+ PIN_SEMVER_RE='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
+ 
+ pins_catalog_opm() {
+-  local ref="$1" mod v cli key=opmodel.dev/core@v2
++  local ref="$1" mod v cli key=opmodel.dev/core@v1
+   if mod=$(pin_blob "$ref" src/cue.mod/module.cue) && grep -qF "\"$key\"" <<<"$mod"; then
+     v=$(grep -FA5 "\"$key\"" <<<"$mod" | grep -m1 -oP 'v:\s*"\K[^"]+') || die "src/cue.mod/module.cue at $ref: no v: under \"$key\""
+     [[ $v =~ $PIN_SEMVER_RE ]] || die "src/cue.mod/module.cue at $ref: \"$key\" pins a malformed version: $v"
+@@ -477,9 +483,9 @@ receiver_pins() {
+ mirror_sources() {
+   case "$1" in
+     catalog_opm)
+-      printf '%s\n' '.tasks/cascade/pins.sh 264c6f70bf10629c93a3dc86df0f82aeaccbceb707d3ca21281021f46c16b8aa' \
++      printf '%s\n' '.tasks/cascade/pins.sh 529767956d4a5b8a0574ee210804edeaa0be4c11bd4ef72d9b679098438c4f12' \
+         '.tasks/cascade/classes 83e67ce0d82150b3847a13100ef36dab818a37338a6ba6b9c9e77f30cd5e24e1' \
+-        '.tasks/cascade/cascade.sh c5605510fd56160f520c172bb0bbd30e50faff490b72cc37e08704ae061dd766'
++        '.tasks/cascade/cascade.sh b83f33a63d0c7c0c4ae2367d80adb7a47f32228691b1eca9dfaf9448742ff05f'
+       ;;
+     library)
+       printf '%s\n' '.tasks/cascade/pins.sh 4b18bf587622e5a06276e8f92d32ab5658494367f259e0ef50f5a024cfd84382' \
