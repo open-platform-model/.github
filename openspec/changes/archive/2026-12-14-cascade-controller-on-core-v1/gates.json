@@ -1,0 +1,20 @@
+{
+  "plan": {
+    "outcome": "reviewed",
+    "source": "criteria",
+    "criteria": ["assumption"],
+    "reason": "The plan rested on one choice that no answer of the owner had settled: the controller pins the new commit as a third trial repo, while neither earlier trial repo has had a live publish. The owner approved the plan in the Plannotator Inbox on 2026-12-14 with approve and build, gave no line comment, and answered that the controller pins anyway, with each first live run watched.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-14T08:50:45Z"
+  },
+  "result": {
+    "outcome": "reviewed",
+    "source": "criteria",
+    "criteria": ["report", "open-finding"],
+    "reason": "Verify passed on its first pass with no finding, so no fix round ran. The build report names one stop, where the build session handed back early with no commit lost, and five leads stand in the verify report. The owner approved the result in the Plannotator Inbox on 2026-12-14 with no line comment.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-14T09:43:41Z"
+  }
+}

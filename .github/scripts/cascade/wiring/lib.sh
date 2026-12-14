@@ -259,12 +259,12 @@ is_derived_path() {
 # --- what publish accepts from compute ----------------------------------------
 # The bot's own commits may change only the files the receiver's task writes.
 # The lists are read from each receiver's .tasks/cascade/cascade.sh on main
-# (catalog_opm and library: the file after the move to core 1, held in the suite
-# as test/receivers/catalog_opm/cascade.sh.copy and
-# test/receivers/library/cascade.sh.copy, the file of library's move to core
-# 1.2.0; opm-controller e211da9e3433178606c6b56b735052eb7d14a2dd,
-# cli 105cadee506e20b1b715b9a1d4158499d3b6c2cf; the last two are the origin/main
-# commits read on 2026-10-21 after the rename merges) and live here,
+# (catalog_opm, library and opm-controller: the file after the move to core 1,
+# held in the suite as test/receivers/catalog_opm/cascade.sh.copy,
+# test/receivers/library/cascade.sh.copy and
+# test/receivers/opm-controller/cascade.sh.copy, the files of library's and
+# opm-controller's move to core 1.2.0; cli 105cadee506e20b1b715b9a1d4158499d3b6c2cf,
+# the origin/main commit read on 2026-10-21 after the rename merges) and live here,
 # never in the receiver's tree, because publish
 # trusts only this SHA-pinned code. A receiver whose task starts writing
 # another file needs this list changed, and its pin moved, first; the sha256
@@ -410,11 +410,11 @@ pins_opm_controller() {
     op_row opmodel.dev/catalogs/opm@v4 "opm catalog" test config/samples/opmodel.dev_v1alpha1_platform.yaml "v$v"
   fi
   if f=$(pin_blob "$ref" test/fixtures/modules/hello/cue.mod/module.cue); then
-    v=$(awk -v k='"opmodel.dev/core@v2": {' '
+    v=$(awk -v k='"opmodel.dev/core@v1": {' '
       index($0, k) { f = 1; next }
       f && /^[[:space:]]*v:/ { if (match($0, /"[^"]+"/)) print substr($0, RSTART + 1, RLENGTH - 2); exit }
       f && /}/ { exit }' <<<"$f")
-    op_row opmodel.dev/core@v2 core test test/fixtures/modules/hello/cue.mod/module.cue "$v"
+    op_row opmodel.dev/core@v1 core test test/fixtures/modules/hello/cue.mod/module.cue "$v"
   fi
   if f=$(pin_blob "$ref" .opm-cli-version); then
     v=$(tr -d '[:space:]' <<<"$f")
@@ -477,8 +477,8 @@ receiver_pins() {
 # --- the mirrors' sources -----------------------------------------------------
 # The receiver files the mirrors above copy, with the sha256 of the version on
 # main they were written from (the commits named above; for catalog_opm, the
-# three files after its move to core 1, and for library, its four files of the
-# move to core 1.2.0, each held in the suite as the copies under
+# three files after its move to core 1, and for library and opm-controller,
+# their four files of the move to core 1.2.0, each held in the suite as the copies under
 # test/receivers/<receiver>/; the archived sandbox's from its last main): pins.sh, the lib.sh it sources, classes, and, for the
 # four product receivers, the cascade.sh that publish_paths was read from.
 # publish refuses a push or recreate when the receiver's main holds another
@@ -505,10 +505,10 @@ mirror_sources() {
         '.tasks/cascade/cascade.sh d9deadcbb77a9884335bede1523758591a8e75fbb070996df489bfdc015576eb'
       ;;
     opm-controller)
-      printf '%s\n' '.tasks/cascade/pins.sh 8f4d185193425acd5f23ade53e20eb624b5c46998e2e0d9002d50329a09bbccc' \
+      printf '%s\n' '.tasks/cascade/pins.sh 02c0bc4074e6de60b66888219c1f4cf3b128e6810176a2bf9d309409ea3cda51' \
         '.tasks/cascade/lib.sh d72bca993a94d836cb91959b869fdeba5a0d9043a1263af0ecef7135d0f3b7aa' \
         '.tasks/cascade/classes 46419df9ba39b70d869e4be0dfc5fb539d6f874fa633df0a23c3923942eeb073' \
-        '.tasks/cascade/cascade.sh 46be41818d04511fb4861d7655b953fe90171c0aa194fb49f6d0f3e241b6ff6a'
+        '.tasks/cascade/cascade.sh 6ca180637889ce40d88b828da6209513274b8daace8851cb22f302f39729e750'
       ;;
     cli)
       printf '%s\n' '.tasks/cascade/pins.sh 3f2479dbebd86c3edf242ff7716e9065669d82ca7b6bc5b54c1791b70159ef40' \
