@@ -1,0 +1,2 @@
+660:FAIL mirror: opm-controller: exit 1, want 0; stdout 'github.com/open-platform-model/library	library	shipped	v1.0.0-beta.4	
+958 passed, 1 failed

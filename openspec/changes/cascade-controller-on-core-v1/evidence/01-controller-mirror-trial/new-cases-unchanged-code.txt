@@ -1,0 +1,16 @@
+312:PASS static: the lint reads none of the controller's copies
+661:FAIL mirror: opm-controller on core 1: exit 1, want 0; stdout 'github.com/open-platform-model/library	library	shipped	v1.0.0-beta.11	
+665:FAIL mirror: opm-controller and its copy agree on core 1, by commit and by WORKTREE: check failed: bash -c 
+675:FAIL mirror: opm-controller refuses a tree that is still on core 2: exit 0, want 1; stdout 'github.com/open-platform-model/library	library	shipped	v1.0.0-beta.11	
+679:FAIL mirror: opm-controller and its copy both refuse a tree on core 2, with the same message: check failed: bash -c 
+685:PASS mirror: opm-controller with no hello module file reports no core row
+686:PASS mirror: opm-controller and its copy agree with no hello module file, with no core row
+687:FAIL mirror: opm-controller refuses a malformed core version: stderr lacks 'test/fixtures/modules/hello/cue.mod/module.cue: no valid version for opmodel.dev/core@v1 (read '1.2')': pins.sh: test/fi
+688:FAIL mirror: opm-controller and its copy both refuse a malformed core version, with the same message: check failed: bash -c 
+692:FAIL mirror: opm-controller's recorded .tasks/cascade/pins.sh is the sha256 of its copy: check failed: recorded_ok opm-controller .tasks/cascade/pins.sh
+693:PASS mirror: opm-controller's recorded .tasks/cascade/lib.sh is the sha256 of its copy
+694:PASS mirror: opm-controller's recorded .tasks/cascade/classes is the sha256 of its copy
+695:FAIL mirror: opm-controller's recorded .tasks/cascade/cascade.sh is the sha256 of its copy: check failed: recorded_ok opm-controller .tasks/cascade/cascade.sh
+696:PASS mirror: opm-controller records four files
+697:FAIL mirror: a recorded sha256 of opm-controller that no copy has names its file: stdout '.tasks/cascade/pins.sh
+964 passed, 9 failed

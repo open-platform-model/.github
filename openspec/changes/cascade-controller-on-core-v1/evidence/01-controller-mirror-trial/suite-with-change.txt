@@ -1,0 +1,16 @@
+312:PASS static: the lint reads none of the controller's copies
+661:PASS mirror: opm-controller on core 1
+662:PASS mirror: opm-controller and its copy agree on core 1, by commit and by WORKTREE
+663:PASS mirror: opm-controller refuses a tree that is still on core 2
+664:PASS mirror: opm-controller and its copy both refuse a tree on core 2, with the same message
+665:PASS mirror: opm-controller with no hello module file reports no core row
+666:PASS mirror: opm-controller and its copy agree with no hello module file, with no core row
+667:PASS mirror: opm-controller refuses a malformed core version
+668:PASS mirror: opm-controller and its copy both refuse a malformed core version, with the same message
+669:PASS mirror: opm-controller's recorded .tasks/cascade/pins.sh is the sha256 of its copy
+670:PASS mirror: opm-controller's recorded .tasks/cascade/lib.sh is the sha256 of its copy
+671:PASS mirror: opm-controller's recorded .tasks/cascade/classes is the sha256 of its copy
+672:PASS mirror: opm-controller's recorded .tasks/cascade/cascade.sh is the sha256 of its copy
+673:PASS mirror: opm-controller records four files
+674:PASS mirror: a recorded sha256 of opm-controller that no copy has names its file
+973 passed, 0 failed
