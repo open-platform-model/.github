@@ -1,0 +1,11 @@
+{
+  "plan": {
+    "outcome": "reviewed",
+    "source": "criteria",
+    "criteria": ["assumption"],
+    "reason": "The plan rested on one choice that no answer of the owner had settled: the cli pins the new commit as a fourth trial repo, although its release starts the first live publish of the catalog and of the controller at the same time. The owner approved the plan in the Plannotator Inbox on 2026-12-14 with approve and build, gave no line comment, and answered that the cli pins anyway, with the three first live runs watched.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-14T10:37:30Z"
+  }
+}
