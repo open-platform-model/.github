@@ -1,0 +1,3 @@
+ff8aa759875a05499c6fab2a583918cd962ab8efefa356d44cacce165593d99f  cli-pins.sh.copy
+4a0a74ffea8d3415b2edcb634ab143a7d84011bc7da0eecf39f3d66536d0e528  cli-classes.copy
+c86465a7094a2623b4b320f09998dae3de1296ed4876d9074aa047095f9505af  cli-cascade.sh.copy

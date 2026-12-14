@@ -1,0 +1,25 @@
+diff --git a/.github/scripts/cascade/wiring/lib.sh b/.github/scripts/cascade/wiring/lib.sh
+index 526e058..1aa53e1 100644
+--- a/.github/scripts/cascade/wiring/lib.sh
++++ b/.github/scripts/cascade/wiring/lib.sh
+@@ -451,7 +451,7 @@ pins_cli() {
+   fi
+   if f=$(pin_blob "$ref" templates/minimal/cue.mod/module.cue); then
+     cli_row opmodel.dev/catalogs/opm@v4 "opm catalog" "$(cli_dep opmodel.dev/catalogs/opm@v4 <<<"$f")"
+-    cli_row opmodel.dev/core@v2 core "$(cli_dep opmodel.dev/core@v2 <<<"$f")"
++    cli_row opmodel.dev/core@v1 core "$(cli_dep opmodel.dev/core@v1 <<<"$f")"
+   fi
+ }
+ 
+@@ -511,9 +511,9 @@ mirror_sources() {
+         '.tasks/cascade/cascade.sh 6ca180637889ce40d88b828da6209513274b8daace8851cb22f302f39729e750'
+       ;;
+     cli)
+-      printf '%s\n' '.tasks/cascade/pins.sh 3f2479dbebd86c3edf242ff7716e9065669d82ca7b6bc5b54c1791b70159ef40' \
++      printf '%s\n' '.tasks/cascade/pins.sh ff8aa759875a05499c6fab2a583918cd962ab8efefa356d44cacce165593d99f' \
+         '.tasks/cascade/classes 4a0a74ffea8d3415b2edcb634ab143a7d84011bc7da0eecf39f3d66536d0e528' \
+-        '.tasks/cascade/cascade.sh c7f4667ddefe9dc6de6969841b7a9cf3a1f178e9d0b3b444c9cda1ead448307b'
++        '.tasks/cascade/cascade.sh c86465a7094a2623b4b320f09998dae3de1296ed4876d9074aa047095f9505af'
+       ;;
+     cascade-sandbox-down)
+       printf '%s\n' '.tasks/cascade/pins.sh 70791e2e9c6124a01bdddfd5647c9e5fde6283109c2ff61bd082efd619b51147' \
