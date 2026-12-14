@@ -557,14 +557,81 @@ check "mirror: library records four files" test "$(bash -c '. "$1"; mirror_sourc
 sed '/^    library)$/,/;;/ s/\(\.tasks\/cascade\/lib\.sh \)[0-9a-f]\{64\}/\10000000000000000000000000000000000000000000000000000000000000000/' "$WIRING/lib.sh" >"$FX/lib-changed-library.sh"
 expect "mirror: a recorded sha256 of library that no copy has names its file" 0 ".tasks/cascade/lib.sh" -- stale_copies library "$FX/lib-changed-library.sh"
 
+# --- the controller's pin mirror, after its move to core 1 --------------------------
+# The controller's own pin reader and the lib.sh it sources, kept as data beside
+# the suite. The reader sources the lib.sh of its own folder, so the two copies
+# are laid side by side under their real names, outside the tree the lint reads.
+CONTROLLER_READER="$FX/controller-reader"
+mkdir -p "$CONTROLLER_READER"
+cp "$W_HERE/receivers/opm-controller/pins.sh.copy" "$CONTROLLER_READER/pins.sh"
+cp "$W_HERE/receivers/opm-controller/lib.sh.copy" "$CONTROLLER_READER/lib.sh"
+# controller_copy <ref>: the copy of the controller's reader, run in the mirror repo.
+controller_copy() { (cd "$FX/mirror" && bash "$CONTROLLER_READER/pins.sh" "$1"); }
+# controller_tree <core key> <core version>: the controller's pin files.
+# An empty first argument leaves the module file of the hello fixture out.
+controller_tree() {
+  rm -rf "$D"
+  mkdir -p "$D/config/samples" "$D/test/fixtures/modules/hello/cue.mod"
+  printf 'module x\n\nrequire (\n\tgithub.com/open-platform-model/library v1.0.0-beta.11\n)\n' >"$D/go.mod"
+  printf 'spec:\n  catalogs:\n    - module: opmodel.dev/catalogs/opm@v4:\n      version: "4.9.0"\n' >"$D/config/samples/opmodel.dev_v1alpha1_platform.yaml"
+  if [ -n "$1" ]; then
+    printf 'deps: {\n\t"%s": {\n\t\tv: "%s"\n\t}\n}\n' "$1" "$2" >"$D/test/fixtures/modules/hello/cue.mod/module.cue"
+  else
+    rmdir "$D/test/fixtures/modules/hello/cue.mod"
+    printf 'package hello\n' >"$D/test/fixtures/modules/hello/main.cue"
+  fi
+  printf 'v1.0.0-beta.14\n' >"$D/.opm-cli-version"
+  mirror_repo "$D"
+}
+CTL_LIBRARY_ROW=$'github.com/open-platform-model/library\tlibrary\tshipped\tv1.0.0-beta.11\t'
+CTL_CATALOG_ROW=$'opmodel.dev/catalogs/opm@v4\topm catalog\ttest\tv4.9.0\t'
+CTL_CLI_ROW=$'github.com/open-platform-model/cli\topm CLI\trelease-tool\tv1.0.0-beta.14\t'
+CTL_CORE_FILE=test/fixtures/modules/hello/cue.mod/module.cue
+# The controller on core 1.
+controller_tree opmodel.dev/core@v1 v1.2.0
+expect "mirror: opm-controller on core 1" 0 \
+  "$CTL_LIBRARY_ROW"$'\n'"$CTL_CATALOG_ROW"$'\n'$'opmodel.dev/core@v1\tcore\ttest\tv1.2.0\t\n'"$CTL_CLI_ROW" -- mirror opm-controller HEAD
+check "mirror: opm-controller and its copy agree on core 1, by commit and by WORKTREE" bash -c '
+  [ "$1" = "$2" ] && [ "$1" = "$3" ] && [ "$1" = "$4" ] && grep -q "^opmodel.dev/core@v1	core	test	v1.2.0	$" <<<"$1"' _ \
+  "$(mirror opm-controller HEAD)" "$(mirror opm-controller)" "$(controller_copy HEAD)" "$(controller_copy WORKTREE)"
+# A tree whose hello fixture still pins core at major 2 and no core at major 1.
+controller_tree opmodel.dev/core@v2 v2.0.0-beta.4
+expect "mirror: opm-controller refuses a tree that is still on core 2" 1 "$CTL_LIBRARY_ROW"$'\n'"$CTL_CATALOG_ROW" \
+  "$CTL_CORE_FILE: no valid version for opmodel.dev/core@v1 (read '')" -- mirror opm-controller HEAD
+run mirror opm-controller HEAD
+MIRROR_RC=$RC MIRROR_ERR=$ERR MIRROR_OUT=$OUT
+run controller_copy HEAD
+check "mirror: opm-controller and its copy both refuse a tree on core 2, with the same message" bash -c '
+  [ "$1" != 0 ] && [ "$3" != 0 ] && [ "$2" = "$4" ] && [ "$5" = "$6" ] && [[ $2 == *"opmodel.dev/core@v1"* ]]' _ \
+  "$MIRROR_RC" "$MIRROR_ERR" "$RC" "$ERR" "$MIRROR_OUT" "$OUT"
+# A tree with no module file of the hello fixture: no core row, the other rows stay.
+controller_tree "" ""
+expect "mirror: opm-controller with no hello module file reports no core row" 0 \
+  "$CTL_LIBRARY_ROW"$'\n'"$CTL_CATALOG_ROW"$'\n'"$CTL_CLI_ROW" -- mirror opm-controller HEAD
+check "mirror: opm-controller and its copy agree with no hello module file, with no core row" bash -c '
+  [ "$1" = "$2" ] && [ "$1" = "$3" ] && [[ $1 != *"opmodel.dev/core@"* ]]' _ \
+  "$(mirror opm-controller HEAD)" "$(controller_copy HEAD)" "$(controller_copy WORKTREE)"
+# A malformed core version.
+controller_tree opmodel.dev/core@v1 1.2
+expect "mirror: opm-controller refuses a malformed core version" 1 "$CTL_LIBRARY_ROW"$'\n'"$CTL_CATALOG_ROW" \
+  "$CTL_CORE_FILE: no valid version for opmodel.dev/core@v1 (read '1.2')" -- mirror opm-controller HEAD
+run mirror opm-controller HEAD
+MIRROR_RC=$RC MIRROR_ERR=$ERR MIRROR_OUT=$OUT
+run controller_copy HEAD
+check "mirror: opm-controller and its copy both refuse a malformed core version, with the same message" bash -c '
+  [ "$1" != 0 ] && [ "$3" != 0 ] && [ "$2" = "$4" ] && [ "$5" = "$6" ] && [[ $2 == *"opmodel.dev/core@v1 (read '\''1.2'\'')"* ]]' _ \
+  "$MIRROR_RC" "$MIRROR_ERR" "$RC" "$ERR" "$MIRROR_OUT" "$OUT"
+
+# --- the recorded files of the controller --------------------------------------------
+for rp in .tasks/cascade/pins.sh .tasks/cascade/lib.sh .tasks/cascade/classes .tasks/cascade/cascade.sh; do
+  check "mirror: opm-controller's recorded $rp is the sha256 of its copy" recorded_ok opm-controller "$rp"
+done
+check "mirror: opm-controller records four files" test "$(bash -c '. "$1"; mirror_sources opm-controller | wc -l' _ "$WIRING/lib.sh")" = 4
+# Only the controller's row of pins.sh changes: every receiver records a pins.sh.
+sed '/^    opm-controller)$/,/;;/ s/\(\.tasks\/cascade\/pins\.sh \)[0-9a-f]\{64\}/\10000000000000000000000000000000000000000000000000000000000000000/' "$WIRING/lib.sh" >"$FX/lib-changed-controller.sh"
+expect "mirror: a recorded sha256 of opm-controller that no copy has names its file" 0 ".tasks/cascade/pins.sh" -- stale_copies opm-controller "$FX/lib-changed-controller.sh"
+
 # --- the other receivers' pin mirrors ------------------------------------------------
-rm -rf "$D"; mkdir -p "$D/config/samples" "$D/test/fixtures/modules/hello/cue.mod"
-printf 'module x\n\nrequire (\n\tgithub.com/open-platform-model/library v1.0.0-beta.4\n)\n' >"$D/go.mod"
-printf 'spec:\n  catalogs:\n    - module: opmodel.dev/catalogs/opm@v4:\n      version: "4.6.0"\n' >"$D/config/samples/opmodel.dev_v1alpha1_platform.yaml"
-printf 'deps: {\n\t"opmodel.dev/core@v2": {\n\t\tv: "v2.0.0-beta.2"\n\t}\n}\n' >"$D/test/fixtures/modules/hello/cue.mod/module.cue"
-printf 'v1.0.0-beta.9\n' >"$D/.opm-cli-version"
-mirror_repo "$D"
-expect "mirror: opm-controller" 0 $'github.com/open-platform-model/library\tlibrary\tshipped\tv1.0.0-beta.4\t\nopmodel.dev/catalogs/opm@v4\topm catalog\ttest\tv4.6.0\t\nopmodel.dev/core@v2\tcore\ttest\tv2.0.0-beta.2\t\ngithub.com/open-platform-model/cli\topm CLI\trelease-tool\tv1.0.0-beta.9\t' -- mirror opm-controller
 rm -rf "$D"; mkdir -p "$D/internal/controller" "$D/templates/minimal/cue.mod"
 printf 'module x\n\nrequire (\n\tgithub.com/open-platform-model/library v1.0.0-beta.4\n)\n' >"$D/go.mod"
 printf '// Code generated by task controller:pin; DO NOT EDIT.\n\npackage controller\n\nconst PinnedModuleVersion = "0.1.0"\n\nconst PinnedControllerVersion = "v1.0.0-beta.9"\n' >"$D/internal/controller/pin.go"
