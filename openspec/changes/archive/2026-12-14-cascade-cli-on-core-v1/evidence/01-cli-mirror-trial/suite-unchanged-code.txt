@@ -1,0 +1,3 @@
+675:PASS mirror: cli
+676:PASS mirror: cli's module pin moves from v0.1.0 to v0.2.0
+974:973 passed, 0 failed

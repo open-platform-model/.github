@@ -1,0 +1,17 @@
+313:PASS static: the lint reads none of the cli's copies
+676:FAIL mirror: cli on core 1: stdout 'github.com/open-platform-model/library	library	shipped	v1.0.0-beta.11	
+684:FAIL mirror: cli and its copy agree on core 1, by commit and by WORKTREE: check failed: bash -c 
+700:FAIL mirror: cli reports no core row for a tree that is still on core 2: stdout 'github.com/open-platform-model/library	library	shipped	v1.0.0-beta.11	
+708:FAIL mirror: cli and its copy agree on a tree on core 2, with no core row: check failed: bash -c 
+720:PASS mirror: cli with no template module file reports no catalog row and no core row
+721:PASS mirror: cli and its copy agree with no template module file
+722:FAIL mirror: cli refuses a malformed core version: exit 0, want 1; stdout 'github.com/open-platform-model/library	library	shipped	v1.0.0-beta.11	
+726:FAIL mirror: cli and its copy both refuse a malformed core version, with the same message: check failed: bash -c 
+734:FAIL mirror: cli's recorded .tasks/cascade/pins.sh is the sha256 of its copy: check failed: recorded_ok cli .tasks/cascade/pins.sh
+735:PASS mirror: cli's recorded .tasks/cascade/classes is the sha256 of its copy
+736:FAIL mirror: cli's recorded .tasks/cascade/cascade.sh is the sha256 of its copy: check failed: recorded_ok cli .tasks/cascade/cascade.sh
+737:PASS mirror: cli records three files
+738:FAIL mirror: a recorded sha256 of cli that no copy has names its file: stdout '.tasks/cascade/pins.sh
+740:FAIL mirror: cli: stdout 'github.com/open-platform-model/library	library	shipped	v1.0.0-beta.4	
+748:PASS mirror: cli's module pin moves from v0.1.0 to v0.2.0
+1046:977 passed, 10 failed

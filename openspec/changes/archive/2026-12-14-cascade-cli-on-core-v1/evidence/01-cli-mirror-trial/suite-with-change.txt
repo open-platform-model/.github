@@ -1,0 +1,17 @@
+313:PASS static: the lint reads none of the cli's copies
+676:PASS mirror: cli on core 1
+677:PASS mirror: cli and its copy agree on core 1, by commit and by WORKTREE
+678:PASS mirror: cli reports no core row for a tree that is still on core 2
+679:PASS mirror: cli and its copy agree on a tree on core 2, with no core row
+680:PASS mirror: cli with no template module file reports no catalog row and no core row
+681:PASS mirror: cli and its copy agree with no template module file
+682:PASS mirror: cli refuses a malformed core version
+683:PASS mirror: cli and its copy both refuse a malformed core version, with the same message
+684:PASS mirror: cli's recorded .tasks/cascade/pins.sh is the sha256 of its copy
+685:PASS mirror: cli's recorded .tasks/cascade/classes is the sha256 of its copy
+686:PASS mirror: cli's recorded .tasks/cascade/cascade.sh is the sha256 of its copy
+687:PASS mirror: cli records three files
+688:PASS mirror: a recorded sha256 of cli that no copy has names its file
+689:PASS mirror: cli
+690:PASS mirror: cli's module pin moves from v0.1.0 to v0.2.0
+988:987 passed, 0 failed

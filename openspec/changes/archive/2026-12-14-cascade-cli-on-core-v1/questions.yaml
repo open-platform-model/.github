@@ -1,0 +1,743 @@
+idea: "The org workflow repo follows the move of the cli to core 1.2.0: the copy of the pin reader of the cli reads core at major 1, the table of recorded files holds the sha256 of the files of the cli after its move, and the wiring suite holds byte copies of those files with cases that prove both."
+idea_history: []
+claims:
+  - id: "c1"
+    claim: "The copy of the pin reader of the cli, pins_cli, names core at major 2 in one line with two texts: the key that it searches in the module file of the minimal template, and the key of the row."
+    mark: true
+    source: ".github/scripts/cascade/wiring/lib.sh:454"
+    read_at: "cfb1374"
+  - id: "c2"
+    claim: "The table of recorded files holds three files of the cli: pins.sh, classes and cascade.sh. The cli has no lib.sh among its cascade files."
+    mark: true
+    source: ".github/scripts/cascade/wiring/lib.sh:513"
+    read_at: "cfb1374"
+  - id: "c3"
+    claim: "The planned pins.sh and cascade.sh of the move of the cli have the sha256 ff8aa759875a05499c6fab2a583918cd962ab8efefa356d44cacce165593d99f and c86465a7094a2623b4b320f09998dae3de1296ed4876d9074aa047095f9505af, and its classes file keeps 4a0a74ffea8d3415b2edcb634ab143a7d84011bc7da0eecf39f3d66536d0e528, the value that the table records today."
+    mark: true
+    source: "evidence/01-cli-mirror-trial"
+    read_at: "cfb1374"
+  - id: "c4"
+    claim: "The own pin reader of the cli prints no core row for a module file that holds no core at major 1, and exits 1 for a version that is not v-prefixed, with the four rows before the core row on stdout."
+    mark: true
+    source: "evidence/01-cli-mirror-trial"
+    read_at: "cfb1374"
+  - id: "c5"
+    claim: "With the edit, the three copies and the draft cases the wiring suite passes, and with the edit alone exactly one case of today fails: the case of the cli whose tree is on core 2."
+    mark: true
+    source: "evidence/01-cli-mirror-trial"
+    read_at: "cfb1374"
+  - id: "c6"
+    claim: "The daily drift check compares the main branch of each receiver with the table of the main branch of this repo."
+    mark: true
+    source: ".github/scripts/cascade/wiring/mirror-drift.sh:35"
+    read_at: "cfb1374"
+  - id: "c7"
+    claim: "Publish refuses a push or a recreate when a recorded file on the main branch of the receiver has another sha256 than the table of the commit that the receiver pins."
+    mark: true
+    source: ".github/scripts/cascade/wiring/receive-publish.sh:155"
+    read_at: "cfb1374"
+  - id: "c8"
+    claim: "Publish reads the pins at the merge base of origin/main and the new tip, and at the new tip."
+    mark: true
+    source: ".github/scripts/cascade/wiring/receive-publish.sh:210"
+    read_at: "cfb1374"
+  - id: "c9"
+    claim: "The helpers of the suite that hold recorded values against copies take the receiver as an argument."
+    mark: true
+    source: ".github/scripts/cascade/wiring/test/cases/bound.sh:534"
+    read_at: "cfb1374"
+  - id: "c10"
+    claim: "The suite holds one mirror case of the cli, whose tree pins core at major 2, and three more cases that read the same tree."
+    mark: true
+    source: ".github/scripts/cascade/wiring/test/cases/bound.sh:640"
+    read_at: "cfb1374"
+  - id: "c11"
+    claim: "A static case of the suite fails when a file named like a script stands under the folder of the copies of a receiver."
+    mark: true
+    source: ".github/scripts/cascade/wiring/test/cases/static.sh:300"
+    read_at: "cfb1374"
+  - id: "c12"
+    claim: "The security reference names the trial repo of a partner change: the receiver that moves."
+    mark: true
+    source: "references/cascade-security.md:139"
+    read_at: "cfb1374"
+  - id: "c13"
+    claim: "The pin rule holds every other repo on its old pin until the first live publish and the first live notify of a trial repo on the new pin have succeeded."
+    mark: true
+    source: "references/cascade-pinning.md:96"
+    read_at: "cfb1374"
+  - id: "c14"
+    claim: "A release of the cli wakes catalog_opm and opm-controller, and no other repo."
+    mark: true
+    source: ".github/scripts/cascade/wiring/lib.sh:83"
+    read_at: "cfb1374"
+  - id: "c15"
+    claim: "Library pins this repo at ab6d03ca, catalog_opm at bb1a288e, and opm-controller, cli and core at 70abeb08. Every receiver has its dry-run switch set to false."
+    mark: true
+    source: "evidence/01-cli-mirror-trial"
+    read_at: "cfb1374"
+critical:
+  - behaviour: "The mirror of cli reads its core pin at major 1"
+    criterion: "security"
+    why: "Publish names and checks only the pins that the copy reports, so a copy that reads the core pin of the cli under another key than the own reader of the cli names no core pin for it."
+    by: "agent"
+    at: "2026-12-14T10:10:54Z"
+    dropped_by: null
+    dropped_why: null
+    dropped_at: null
+  - behaviour: "The mirror of cli refuses a core pin that is not a v-prefixed version"
+    criterion: "security"
+    why: "A copy that passes a version that the own reader of the cli refuses lets publish name and check the pins of a tree that the code of the repo does not accept."
+    by: "agent"
+    at: "2026-12-14T10:10:54Z"
+    dropped_by: null
+    dropped_why: null
+    dropped_at: null
+  - behaviour: "The wiring suite holds the mirrored files of the cli"
+    criterion: "security"
+    why: "The recorded sha256 decide when publish refuses to push for a repo whose cascade files changed, so a wrong value opens or blocks the push path of the cli."
+    by: "agent"
+    at: "2026-12-14T10:10:54Z"
+    dropped_by: null
+    dropped_why: null
+    dropped_at: null
+entries:
+  - id: "q1"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-14T10:10:48Z"
+    question: "Does the org workflow repo follow the move of the cli to core 1, and which of the two changes merges first?"
+    options:
+      a: "A partner change in this repo that merges first; the third slice of the move of the cli pins its squash commit"
+      b: "The move of the cli merges first, with the old pin"
+    cons:
+      b: "Its publish step refuses every push and recreate for a stale mirror, and the pin copy reports no core row for the cli until this repo follows"
+    recommended: "a"
+    reason: "The security reference says what a partner change holds and that it merges first. With the other order the publish step of the cli refuses every push, and its pin copy reports no core pin."
+    predicted_answer: null
+    predicted_outcome: "This change merges before the move of the cli, and the third slice of that move pins its squash commit"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:48Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q2"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-14T10:10:48Z"
+    question: "What does this change hold, and what stays out of it?"
+    options:
+      a: "The one line of the pin copy of the cli, its two changed rows of the table, the two comments, three byte copies with cases, and the reference text"
+      b: "Also a pin copy that reads core at both majors"
+      c: "Also the allow-list and the classes of the cli"
+    cons:
+      b: "The copy must report what the own reader of the cli reports, and that reader reads one key"
+      c: "The task of the cli writes the same paths after the move, and its classes file keeps its bytes"
+    recommended: "a"
+    reason: "The move of the cli changes the core key of its pin reader and the bytes of two of its three recorded files. Nothing else in this repo names them."
+    predicted_answer: null
+    predicted_outcome: "The diff touches wiring/lib.sh, two case files, three new data files and one reference file"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:48Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q3"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-14T10:10:48Z"
+    question: "What changes for a repo that has not moved its pin of the org workflows?"
+    options:
+      a: "Nothing"
+    cons: null
+    recommended: "a"
+    reason: "Each repo runs the wiring code at the commit that it pins."
+    predicted_answer: null
+    predicted_outcome: "No run of catalog_opm, library, opm-controller or core changes with the merge"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:48Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q4"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-14T10:10:49Z"
+    question: "Which title type does the pull request take?"
+    options:
+      a: "feat(cascade)"
+    cons: null
+    recommended: "a"
+    reason: "This repo has no release tool, so the type follows the kind of the edit. The partner changes of the catalog, of library and of the controller took the same type."
+    predicted_answer: null
+    predicted_outcome: "The pull request title starts with feat(cascade)"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:49Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q5"
+    type: "decision"
+    phase: "idea"
+    scope: "flow"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-14T10:10:49Z"
+    question: "Where is the work tracked?"
+    options:
+      a: "In the tracker issue of the road, open-platform-model/.github#38"
+      b: "In an entry of the enhancement store"
+    cons:
+      b: "A partner change of one repo move is no feature of several repos"
+    recommended: "a"
+    reason: "The road to version 1 of the tools has one tracker, and each partner change before this one named it."
+    predicted_answer: null
+    predicted_outcome: "The pull request body carries the line Part of open-platform-model/.github#38"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:49Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q6"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-14T10:10:49Z"
+    question: "Which parts does the change have?"
+    options:
+      a: "Two parts: the pin mirror of the cli, and the recorded files of the cli"
+      b: "One part for the whole wiring file"
+    cons:
+      b: "A case of the recorded values and a case of the pin report would share a row and hide what each one misses"
+    recommended: "a"
+    reason: "The two things that the move of the cli makes wrong are read through two different commands, and each has its own cases."
+    predicted_answer: null
+    predicted_outcome: "The seam map holds one row for the pin mirror of the cli and one for its recorded files"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:49Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q7"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-14T10:10:49Z"
+    question: "Where do the tests of the pin mirror of the cli go?"
+    options:
+      a: "Through wiring/pins.sh with CASCADE_PINS_REPO=cli and through the copy of the own pins.sh of the cli, both run on the same small git repos"
+    cons: null
+    recommended: "a"
+    reason: "The mirror is right when it prints what the own reader of the cli prints. Running both on the same commits proves that with no made expectation."
+    predicted_answer: null
+    predicted_outcome: "Cases in cases/bound.sh run the mirror and the copy of the reader side by side"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:49Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q8"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-14T10:10:49Z"
+    question: "Where do the tests of the recorded files of the cli go?"
+    options:
+      a: "Through mirror_sources cli, held against the sha256 of three byte copies in the suite"
+    cons: null
+    recommended: "a"
+    reason: "A recorded value is true when it is the sha256 of the file that the cli holds. The suite can hold that file as data."
+    predicted_answer: null
+    predicted_outcome: "Cases in cases/bound.sh hold each recorded value against its copy, and one case in cases/static.sh holds the lint away from the copies"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:49Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q9"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-14T10:10:50Z"
+    question: "What proves the text and the tag check of publish for a plan of the cli on core 1?"
+    options:
+      a: "Not proven by a test: the suite runs publish only as the sandbox repo. The one input of publish that this change alters, the pin report, is proven through the pin mirror of the cli"
+      b: "A new case that runs publish as the cli on a toy repo with the layout of the cli"
+    cons:
+      b: "A new fixture repo with go.mod, the pin file, the templates and the allow-list of the cli, for a change of two texts; the three partner changes before this one left the same gap for the same reason"
+    recommended: "a"
+    reason: "Publish judges every path by the allow-list of the receiver, so a run as the cli needs a toy repo with the layout of the cli. The change alters no code of publish."
+    predicted_answer: null
+    predicted_outcome: "The seam map holds a row that says Not proven by a test for publish as the cli"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:50Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The text and the tag check of publish for the core pin of the cli at major 1 first meet real code at the first live publish of the cli on the new pin."
+    observed: null
+  - id: "q10"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-14T10:10:50Z"
+    question: "What proves that GitHub runs the change as the suite does?"
+    options:
+      a: "The rollout: the dry-run checks of the cli after its move, then its first live notify and its first live publish"
+      b: "A run in the sandbox repos"
+    cons:
+      b: "The sandbox repos are archived, and their last trial proved the wiring of that time only"
+    recommended: "a"
+    reason: "No sandbox proves a change of the cascade. The pin rule gives the proof: the dry-run checks, then the first live runs of the trial repo."
+    predicted_answer: null
+    predicted_outcome: "The design names the rollout by the pinning reference, with the cli as the trial repo"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:50Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q11"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-14T10:10:50Z"
+    question: "What is red between the merge of this change and the merge of the move of the cli?"
+    options:
+      a: "Only the daily drift check of this repo, for two files of the cli"
+    cons: null
+    recommended: "a"
+    reason: "Publish reads the table of the commit that the receiver pins, and the drift check reads the table of the main branch of this repo. No repo pins the new rows before the move of the cli."
+    predicted_answer: null
+    predicted_outcome: "The design says what is red and for how long"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:50Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q12"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q11"
+    replaces: null
+    asked: "2026-12-14T10:10:50Z"
+    question: "The move of the cli pins this change while the three trial repos before it have had no live publish on their pins. What does the plan do about it?"
+    options:
+      a: "The plan takes the earlier answers of the owner: the cli pins as the next trial repo, with each first live run watched. It names the new fact under the owner steps, and no task of this change moves a pin"
+      b: "The change also edits the pin rule"
+      c: "The change waits, as a task, for a live publish of an earlier trial repo"
+    cons:
+      b: "It makes a written safety rule weaker, which is the decision of the owner and stands outside the list of this change"
+      c: "A task of this repo can not wait for an event of another repo, and the first such publish is started by the release of the cli itself"
+    recommended: "a"
+    reason: "The owner decided the same point twice, for library and for the controller: the repo pins as a further trial repo, and each first live run is watched. The merge of this change moves no pin. One fact is new for the cli: its release wakes the catalog and the controller, so it starts the first live publish of both, each on its own trial commit."
+    predicted_answer: null
+    predicted_outcome: "The proposal holds the point in its owner steps, and the plan review puts the new fact to the owner as one question"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:50Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The release of the cli starts the first live publish of the catalog and of the controller, each on a trial commit that no live publish has run on, so three first live runs fall together; if the owner wants one of them seen first, a release of core must come before the move of the cli."
+    observed: null
+  - id: "q13"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-14T10:10:50Z"
+    question: "The first slice of the move of the cli is still in build. When is this change built, and when does it merge?"
+    options:
+      a: "It is built when the first slice of the cli is built, from the files of that built branch, and it merges before the move of the cli merges"
+      b: "It is built now, from the planned files"
+    cons:
+      b: "A fix in the build of the cli that changes one byte of the two files makes a recorded value wrong after this change is built"
+    recommended: "a"
+    reason: "The recorded values must be the sha256 of files that the move of the cli will hold, and only its built first slice holds them."
+    predicted_answer: null
+    predicted_outcome: "The tasks start with a comparison of the built files of the cli with the planned values, and stop when one differs"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:50Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q14"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q7"
+    replaces: null
+    asked: "2026-12-14T10:10:51Z"
+    question: "What does the copy of the pin reader of the cli print after the change?"
+    options:
+      a: "The core row under the key of major 1 with the class shipped; no core row for a tree that is still on core 2 or that has no module file of the minimal template; exit 1 for a version that is not v-prefixed"
+      b: "A refusal of a tree that is still on core 2, as the copy of the controller gives"
+      c: "A core row for either major"
+    cons:
+      b: "The own reader of the cli prints no row there and exits 0, so a copy that refuses would differ from it"
+      c: "The own reader of the cli reads one key after its move"
+    recommended: "a"
+    reason: "The own reader of the cli leaves out a pin that it does not find and refuses a version that is not v-prefixed. The copy reports the same."
+    predicted_answer: null
+    predicted_outcome: "The spec delta holds one scenario for each of the four trees"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:51Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "A commit of the cli from before its move reads as a tree with no core pin and not as an error, so a plan that publish read against such a commit would name core as a new pin; publish on the new pin reads no such commit, because every new tip holds the main branch."
+    observed: null
+  - id: "q15"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q8"
+    replaces: null
+    asked: "2026-12-14T10:10:51Z"
+    question: "Where do the byte copies of the files of the cli stand, and under which names?"
+    options:
+      a: "Under wiring/test/receivers/cli/, as pins.sh.copy, classes.copy and cascade.sh.copy"
+    cons: null
+    recommended: "a"
+    reason: "The copies of the other three receivers stand in the same form, and the helper of the recorded files finds a copy by that name."
+    predicted_answer: null
+    predicted_outcome: "Three new data files under wiring/test/receivers/cli/"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:51Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q16"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q7"
+    replaces: null
+    asked: "2026-12-14T10:10:51Z"
+    question: "How does the copy of the reader of the cli run in a case?"
+    options:
+      a: "From where it lies, as the copy of the catalog runs"
+      b: "From a fixture folder under its real name"
+    cons:
+      b: "The reader sources nothing from its own folder, so the folder adds nothing"
+    recommended: "a"
+    reason: "The pins.sh of the cli sources no other file, as the pins.sh of the catalog. Library and the controller need a folder because their readers source a lib.sh."
+    predicted_answer: null
+    predicted_outcome: "A helper runs bash on pins.sh.copy in the mirror repo"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:51Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q17"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q8"
+    replaces: null
+    asked: "2026-12-14T10:10:51Z"
+    question: "When are the bytes of the copies fixed, and from where does the build take them?"
+    options:
+      a: "The build takes them from the built branch of the cli, after it compared their sha256 with the values of this plan; when one differs it stops, and the rows and the evidence follow first"
+      b: "From the evidence of this change alone"
+    cons:
+      b: "The evidence holds the planned bytes; a fix round in the build of the cli could leave them behind"
+    recommended: "a"
+    reason: "The plan of the cli fixes the bytes of its two changed files, and its build holds them to those bytes with a sha256 check. The built branch is the first place where the files exist as files of the cli."
+    predicted_answer: null
+    predicted_outcome: "The first task compares the sha256 of the three built files with the values of the design and stops when one differs"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:51Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The first slice of the cli is not built yet, so the bytes of its two changed files are the planned bytes only; the build of this change stops when a built file differs."
+    observed: null
+  - id: "q18"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q8"
+    replaces: null
+    asked: "2026-12-14T10:10:52Z"
+    question: "How do the cases hold the recorded values of the cli against its copies?"
+    options:
+      a: "Through the helper of cases/bound.sh that takes the receiver"
+    cons: null
+    recommended: "a"
+    reason: "The helper takes the receiver as an argument since the partner change of library."
+    predicted_answer: null
+    predicted_outcome: "The change adds no helper"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:52Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q19"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-14T10:10:52Z"
+    question: "In which files do the new cases stand, and what happens to the case of the cli of today?"
+    options:
+      a: "In cases/bound.sh and cases/static.sh; the case of today keeps its name and its tree, with the core pin of its template module file on major 1"
+    cons: null
+    recommended: "a"
+    reason: "The cases of the other receivers stand in the same two files. The case of today reads a tree on core 2, which the edited copy reports with no core row."
+    predicted_answer: null
+    predicted_outcome: "A new part in cases/bound.sh before the part on the other receivers, one new case in cases/static.sh, and one changed tree"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:52Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q20"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-14T10:10:52Z"
+    question: "Where does the text land that says where the files of the cli come from?"
+    options:
+      a: "In the comment above publish_paths, in the comment of the mirror sources, and in the security reference"
+    cons: null
+    recommended: "a"
+    reason: "Two comments of the wiring file name a commit of the cli as the source of its mirrored files. After the change the source is the copies of the suite, as for the other three receivers."
+    predicted_answer: null
+    predicted_outcome: "No comment names a commit of a receiver any more"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:52Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q21"
+    type: "decision"
+    phase: "idea"
+    scope: "slices"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-14T10:10:52Z"
+    question: "How is the change cut into slices?"
+    options:
+      a: "One slice"
+      b: "One slice for each part"
+    cons:
+      b: "The two parts change the same file and the same case file, and neither leaves the suite green alone"
+    recommended: "a"
+    reason: "The edit, the copies and the cases are true only together: the cases fail without the edit, and the edit fails a case of today without the new tree."
+    predicted_answer: null
+    predicted_outcome: "tasks.md holds one section"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-14T10:10:52Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
