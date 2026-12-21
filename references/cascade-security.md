@@ -116,7 +116,8 @@ and the `cascade.sh`) under `wiring/test/receivers/catalog_opm/`, and of library
 opm-controller's four (each the pin parser, the `lib.sh` it sources, the classes and the `cascade.sh`)
 under `wiring/test/receivers/library/` and `wiring/test/receivers/opm-controller/`, and of cli's three
 (the pin parser, the classes and the `cascade.sh`) under `wiring/test/receivers/cli/`. The library,
-opm-controller and cli copies are the files of their move to core 1.2.0. The suite proves each recorded
+opm-controller and cli copies are the files of their move to core 1.2.0; the cli copies of the
+`pins.sh` and the `cascade.sh` name the controller module at the major of its pin. The suite proves each recorded
 sha256 against its copy, so a wrong value fails a test and not a publish. The failed case names the
 file whose recorded value differs from its copy. A copy is data that nobody edits, and its name does
 not end in `.sh`, so the lint does not read it.

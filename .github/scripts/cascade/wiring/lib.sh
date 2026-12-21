@@ -264,7 +264,8 @@ is_derived_path() {
 # test/receivers/library/cascade.sh.copy,
 # test/receivers/opm-controller/cascade.sh.copy and
 # test/receivers/cli/cascade.sh.copy, the files of library's, opm-controller's
-# and cli's move to core 1.2.0) and live here,
+# and cli's move to core 1.2.0; cli's cascade.sh and pins.sh after it names the controller module at the
+# major of its pin) and live here,
 # never in the receiver's tree, because publish
 # trusts only this SHA-pinned code. A receiver whose task starts writing
 # another file needs this list changed, and its pin moved, first; the sha256
@@ -481,7 +482,7 @@ receiver_pins() {
 # main they were written from (the files named above; for catalog_opm, the
 # three files after its move to core 1, for library and opm-controller,
 # their four files of the move to core 1.2.0, and for cli, its three files of
-# the move to core 1.2.0, each held in the suite as the copies under
+# the move to core 1.2.0 with the module major in pins.sh and cascade.sh, each held in the suite as the copies under
 # test/receivers/<receiver>/; the archived sandbox's from its last main): pins.sh, the lib.sh it sources, classes, and, for the
 # four product receivers, the cascade.sh that publish_paths was read from.
 # publish refuses a push or recreate when the receiver's main holds another
@@ -514,9 +515,9 @@ mirror_sources() {
         '.tasks/cascade/cascade.sh 6ca180637889ce40d88b828da6209513274b8daace8851cb22f302f39729e750'
       ;;
     cli)
-      printf '%s\n' '.tasks/cascade/pins.sh ff8aa759875a05499c6fab2a583918cd962ab8efefa356d44cacce165593d99f' \
+      printf '%s\n' '.tasks/cascade/pins.sh fae846453a21362772f80a3fda0569e078f680dbf1a70b96f30a169336e87cd0' \
         '.tasks/cascade/classes 4a0a74ffea8d3415b2edcb634ab143a7d84011bc7da0eecf39f3d66536d0e528' \
-        '.tasks/cascade/cascade.sh c86465a7094a2623b4b320f09998dae3de1296ed4876d9074aa047095f9505af'
+        '.tasks/cascade/cascade.sh 43ac4e817ada7d942ea7dd3f7474311cfedb25244e2a0438f1960dbb54709ab4'
       ;;
     cascade-sandbox-down)
       printf '%s\n' '.tasks/cascade/pins.sh 70791e2e9c6124a01bdddfd5647c9e5fde6283109c2ff61bd082efd619b51147' \
