@@ -190,7 +190,7 @@ changelog_source() {
     github.com/open-platform-model/library) echo "library " ;;
     github.com/open-platform-model/opm-controller) echo "opm-controller " ;;
     # The controller module, released from opm-controller on its own train.
-    opmodel.dev/modules/opm_controller@v0) echo "opm-controller opm_controller-" ;;
+    opmodel.dev/modules/opm_controller@v[0-9]*) echo "opm-controller opm_controller-" ;;
     github.com/open-platform-model/cli) echo "cli " ;;
     github.com/open-platform-model/cascade-sandbox-up) echo "cascade-sandbox-up " ;;
     *) return 1 ;;
@@ -423,7 +423,7 @@ pins_opm_controller() {
 }
 
 pins_cli() {
-  local ref="$1" f mv
+  local ref="$1" f mv major
   # cli_row KEY DISPLAY VERSION: as the cli's row(), empty is no row.
   cli_row() {
     [ -n "$3" ] || return 0
@@ -447,7 +447,9 @@ pins_cli() {
     cli_row github.com/open-platform-model/opm-controller opm-controller \
       "$(sed -n 's/^const PinnedControllerVersion = "\(.*\)"$/\1/p' <<<"$f")"
     mv=$(sed -n 's/^const PinnedModuleVersion = "\(.*\)"$/\1/p' <<<"$f")
-    cli_row opmodel.dev/modules/opm_controller@v0 "opm-controller module" "${mv:+v$mv}"
+    # The module path names the major of the pinned version: @v0 for 0.y.z, @v1 for 1.y.z.
+    major=${mv%%.*}
+    cli_row "opmodel.dev/modules/opm_controller@v${major:-0}" "opm-controller module" "${mv:+v$mv}"
   fi
   if f=$(pin_blob "$ref" templates/minimal/cue.mod/module.cue); then
     cli_row opmodel.dev/catalogs/opm@v4 "opm catalog" "$(cli_dep opmodel.dev/catalogs/opm@v4 <<<"$f")"

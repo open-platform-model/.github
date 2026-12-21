@@ -712,6 +712,12 @@ git -C "$FX/mirror" commit -q -a -m "module 0.2.0"
 check "mirror: cli's module pin moves from v0.1.0 to v0.2.0" bash -c '
   [ "$(grep "^opmodel.dev/modules/opm_controller@v0	" <<<"$1" | cut -f4)" = v0.1.0 ] &&
   [ "$(grep "^opmodel.dev/modules/opm_controller@v0	" <<<"$2" | cut -f4)" = v0.2.0 ]' _ "$(mirror cli HEAD~1)" "$(mirror cli HEAD)"
+# cli's module pin crosses to major 1: the row names the module path at @v1.
+sed -i 's/PinnedModuleVersion = "0.2.0"/PinnedModuleVersion = "1.0.0"/' "$FX/mirror/internal/controller/pin.go"
+git -C "$FX/mirror" commit -q -a -m "module 1.0.0"
+check "mirror: cli's module pin at 1.0.0 names the module path at @v1" bash -c '
+  [ "$(grep "^opmodel.dev/modules/opm_controller@v1	" <<<"$1" | cut -f4)" = v1.0.0 ] &&
+  ! grep -q "^opmodel.dev/modules/opm_controller@v0	" <<<"$1"' _ "$(mirror cli HEAD)"
 printf 'not-a-version\n' >"$FX/mirror/.opm-cli-version"
 expect "mirror: reads git, not the disk" 0 "$(mirror cli)" -- mirror cli HEAD
 expect "mirror: an unknown receiver" 1 "" "not a cascade receiver" -- mirror core
