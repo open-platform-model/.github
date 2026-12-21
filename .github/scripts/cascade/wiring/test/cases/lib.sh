@@ -50,6 +50,7 @@ expect "map: changelog source of core at major 2" 0 "core " -- in_lib changelog_
 expect "map: changelog source of core at major 3" 0 "core " -- in_lib changelog_source opmodel.dev/core@v3
 expect "map: a core path with no major has no changelog source" 1 "" -- in_lib changelog_source opmodel.dev/core
 expect "map: changelog source of the controller module pin" 0 "opm-controller opm_controller-" -- in_lib changelog_source opmodel.dev/modules/opm_controller@v0
+expect "map: changelog source of the controller module pin at major 1" 0 "opm-controller opm_controller-" -- in_lib changelog_source opmodel.dev/modules/opm_controller@v1
 expect "map: changelog source of the controller release pin" 0 "opm-controller " -- in_lib changelog_source github.com/open-platform-model/opm-controller
 expect "map: only the sandbox receiver widens the sources" 0 "cascade-sandbox-up|" -- bash -c '. "$1"; printf "%s|%s" "$(extra_sources cascade-sandbox-down)" "$(extra_sources cli)"' _ "$WIRING/lib.sh"
 check "map: every receiver records the sha256 of its pins.sh and classes" bash -c '
