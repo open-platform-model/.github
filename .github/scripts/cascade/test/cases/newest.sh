@@ -287,8 +287,9 @@ check "tag-on-main: no clone for it" bash -c '! grep -q "^git clone" "$1/git.log
 expect "tag-on-main: a malformed version is usage" 2 "" "is not a v-prefixed SemVer version" -- "$R" tag-on-main "$LIB" 1.2
 expect "tag-on-main: one argument is usage" 2 "" -- "$R" tag-on-main "$LIB"
 
-# A core tag is also accepted on the branch named after its major: core keeps
-# its v1 line on the branch v1, so the tag v1.2.0 there is not on main.
+# A tag of a repo with major branches is also accepted on the branch named after
+# its major: core keeps its v1 line on the branch v1, so the tag v1.2.0 there
+# is not on main.
 new_fx
 echo v1.2.0 >"$FX/git/core.branch.v1"
 expect "tag-on-main: a core tag on its major branch" 0 "" -- "$R" tag-on-main opmodel.dev/core@v1 v1.2.0
@@ -314,8 +315,8 @@ check "tag-on-main: the branch v1 was fetched 4 times, sleeping 2, 4 and 8" bash
   [ "$(grep -c "^git fetch .*+refs/heads/v1:refs/heads/v1$" "$1/git.log")" = 4 ] && [ "$(cat "$1/sleep.log")" = $'"'"'2\n4\n8'"'"' ]' _ "$FX"
 
 # The limits of the rule. Main is tried first, so a core tag on main costs no
-# fetch of a branch; a missing tag fetches no branch either; any other repo
-# has main as its only accepted branch. git.log holds every fetch the
+# fetch of a branch; a missing tag fetches no branch either; a repo with no
+# major branches has main as its only accepted branch. git.log holds every fetch the
 # stand-in saw, a failed one included, so "no refs/heads/" means none was tried.
 new_fx
 expect "tag-on-main: a core tag on main" 0 "" -- "$R" tag-on-main opmodel.dev/core@v2 v2.0.0-beta.2
@@ -338,10 +339,41 @@ expect "tag-on-main: a core tag that does not exist" 3 "" -- "$R" tag-on-main op
 check "tag-on-main: a core tag that does not exist fetches no branch" bash -c '
   grep -q "^git fetch .*+refs/tags/v1.4.0:refs/tags/v1.4.0$" "$1" && ! grep -qF "refs/heads/" "$1"' _ "$FX/git.log"
 new_fx
-echo v1.2.0 >"$FX/git/library.branch.v1"
-expect "tag-on-main: a library tag on its branch v1 and not on main" 3 "" -- "$R" tag-on-main "$LIB" v1.2.0
-check "tag-on-main: a library tag off main fetches no branch" bash -c '
+echo v1.2.0 >"$FX/git/docs-kit.branch.v1"
+expect "tag-on-main: a docs-kit tag on a branch v1 and not on main" 3 "" -- \
+  "$R" tag-on-main github.com/open-platform-model/docs-kit v1.2.0
+check "tag-on-main: a docs-kit tag off main fetches no branch" bash -c '
   grep -q "^git fetch .*+refs/tags/v1.2.0:refs/tags/v1.2.0$" "$1" && ! grep -qF "refs/heads/" "$1"' _ "$FX/git.log"
+
+# The other repos with major branches, each by the pin and the tag prefix that
+# name it. The tag's own major picks the branch, after the prefix.
+major_branch_case() { # <repo> <tag> <branch> <pin key> <version>
+  new_fx
+  echo "$2" >"$FX/git/$1.branch.$3"
+  expect "tag-on-main: $1's tag $2 on its branch $3" 0 "" -- "$R" tag-on-main "$4" "$5"
+  check "tag-on-main: $1 is asked for refs/heads/$3 once" bash -c '
+    [ "$(grep -c "^git fetch .*+refs/heads/$2:refs/heads/$2$" "$1")" = 1 ]' _ "$FX/git.log" "$3"
+}
+major_branch_case library v1.2.0 v1 "$LIB" v1.2.0
+major_branch_case cli v1.0.1 v1 github.com/open-platform-model/cli v1.0.1
+major_branch_case opm-controller v1.0.1 v1 github.com/open-platform-model/opm-controller v1.0.1
+major_branch_case opm-controller opm_controller-v1.0.1 v1 opmodel.dev/modules/opm_controller@v1 v1.0.1
+major_branch_case catalog_opm opm-v4.9.1 v4 opmodel.dev/catalogs/opm@v4 v4.9.1
+new_fx
+echo v1.0.1 >"$FX/git/library.branch.v2"
+expect "tag-on-main: a tag on the branch of another major" 3 "" -- "$R" tag-on-main "$LIB" v1.0.1
+new_fx
+echo opm-v4.9.1 >"$FX/git/catalog_opm.branch.v1"
+expect "tag-on-main: a catalog tag on the branch v1 of the retired catalog" 3 "" -- \
+  "$R" tag-on-main opmodel.dev/catalogs/opm@v4 v4.9.1
+
+# newest takes a library release from the branch v1.
+new_fx
+fx_golist "$LIB" v1.0.0 v1.0.1
+fx_goinfo "$LIB" v1.0.1
+fx_status "$PROXY/$LIB/v2/@v/list" 404
+echo v1.0.1 >"$FX/git/library.branch.v1"
+expect "go: a library candidate on its major branch is the answer" 0 v1.0.1 -- "$R" newest go "$LIB" --current v1.0.0
 
 # newest applies the same rule to each published core candidate.
 new_fx
