@@ -35,19 +35,20 @@
 #      file, missing tool, mention lint); never a guessed or older version
 #   2  usage error (unknown subcommand or flag, missing or malformed argument)
 #
-# newest answers a version whose release tag is on its repo's main (see the
-# exception for core below), for
+# newest answers a version whose release tag is on its repo's main, or on the
+# branch of its major (see below), for
 # a pin whose versions are tags of an org repo (Go modules at a repo root,
 # release repos and the opm CLI, core and the opm catalog on GHCR): it clones
 # that repo once, bare and without trees, and skips with a warning a
-# published version whose tag is missing or off an accepted branch. The one
-# exception is core: a core tag that is not on main is also accepted when it
-# is on the branch named v and the major of the tag (v1.2.0 on v1), tried
-# after main; a major branch that core does not hold means not accepted.
+# published version whose tag is missing or off an accepted branch. Core,
+# library, cli, opm-controller and catalog_opm release an older major from a
+# branch: their tag that is not on main is also accepted when it is on the
+# branch named v and the major of the tag (v1.2.0 on v1), tried after main; a
+# major branch that the repo does not hold means not accepted.
 # tag-on-main is the same check for one version, for publish to repeat on
-# every moved pin: exit 0 when the version's tag is on its repo's main (for
-# core, or on its major branch) or the pin has no tag to check, 3 when the
-# tag is missing or on no accepted branch.
+# every moved pin: exit 0 when the version's tag is on an accepted branch or
+# the pin has no tag to check, 3 when the tag is missing or on no accepted
+# branch.
 #
 # Tools: bash, coreutils, curl, jq, git, mikefarah yq v4. No credentials: GHCR
 # is read with its anonymous pull token, GitHub through git and anonymous

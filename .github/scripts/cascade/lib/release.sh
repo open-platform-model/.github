@@ -134,11 +134,21 @@ fetch_major_branch() {
   ONMAIN_BRANCH[$key]=1
 }
 
+# has_major_branches <repo>: exit 0 for a repo that releases an older major
+# from a protected branch v<major>. No branch but main is trusted elsewhere.
+has_major_branches() {
+  case "$1" in
+    core | library | cli | opm-controller | catalog_opm) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 # on_main <repo> <tag>: sets ONMAIN to 1 when the tag exists and its commit
 # is reachable from an accepted branch of the repo, else 0. Main is tried
-# first, for every repo. For core only, a tag that is not on main is then
-# tried against the branch v<major of the tag> (v1.2.0 on v1); the major is
-# digits only, and a branch that core does not hold means not accepted. The
+# first, for every repo. For a repo of has_major_branches, a tag that is not on
+# main is then tried against the branch v<major of the tag> (v1.2.0 on v1,
+# opm-v4.9.1 on v4); the major is digits only, and a branch that the repo does
+# not hold means not accepted. The
 # repo is cloned once per run, bare and without trees (commits only), and
 # each tag is fetched on its own; a failed clone, tag fetch or major branch
 # fetch is retried like ls-remote (4 attempts in all), then exit 1. A forged tag, made with the
@@ -180,10 +190,9 @@ on_main() {
   done
   tag_in_branch "$dir" "$repo" "$tag" main
   ONMAIN=$INBRANCH
-  if [ "$ONMAIN" = 0 ] && [ "$repo" = core ]; then
-    major="${tag#v}"
-    major="${major%%.*}"
-    if [[ $tag == v* && $major =~ ^[0-9]+$ ]]; then
+  if [ "$ONMAIN" = 0 ] && has_major_branches "$repo"; then
+    if [[ $tag =~ ^([a-z_]+-)?v([0-9]+)\. ]]; then
+      major="${BASH_REMATCH[2]}"
       fetch_major_branch "$dir" "$repo" "v$major"
       if [ "$HAVEBRANCH" = 1 ]; then
         tag_in_branch "$dir" "$repo" "$tag" "v$major"
