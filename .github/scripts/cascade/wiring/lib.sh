@@ -160,10 +160,10 @@ valid_tag() {
 }
 
 # expect_pair <source> <tag>: the CASCADE_EXPECT pair for that release.
-# A core release names its own major (the text of the tag from its "v" to
-# its first dot), because core ships more than one major and a fixed major
-# would pair a v1 tag with the v2 key. A core tag with no such major prints
-# nothing and returns 1.
+# A core or catalog release names its own major (the text of the tag from its
+# "v" to its first dot), because both ship more than one major: a fixed major
+# would pair a v1 core tag with the v2 key, or a catalog 5 tag with the
+# catalog 4 key. A tag with no such major prints nothing and returns 1.
 expect_pair() {
   local major
   case "$1" in
@@ -172,7 +172,11 @@ expect_pair() {
       major=${BASH_REMATCH[1]}
       printf 'opmodel.dev/core@%s=%s' "$major" "$2"
       ;;
-    catalog_opm) printf 'opmodel.dev/catalogs/opm@v4=%s' "${2#opm-}" ;;
+    catalog_opm)
+      [[ $2 =~ ^opm-(v[0-9]+)\. ]] || return 1
+      major=${BASH_REMATCH[1]}
+      printf 'opmodel.dev/catalogs/opm@%s=%s' "$major" "${2#opm-}"
+      ;;
     library | opm-controller | cli | cascade-sandbox-up) printf 'github.com/open-platform-model/%s=%s' "$1" "$2" ;;
     *) return 1 ;;
   esac
@@ -180,13 +184,14 @@ expect_pair() {
 
 # changelog_source <pin key>: "<repo> <tag prefix>" for the breaking check;
 # exit 1 for a pin that is not a cascade repo's. Every major of the core key
-# reads the one core release list: the check compares versions of one pin key,
-# and a release of another major lies outside the range of that pin. The bare
-# core key has no major, so it is no cascade pin, like a third-party module.
+# reads the one core release list, and every major of the catalog key the one
+# catalog list: the check compares versions of one pin key, and a release of
+# another major lies outside the range of that pin. A bare core or catalog
+# key has no major, so it is no cascade pin, like a third-party module.
 changelog_source() {
   case "$1" in
     opmodel.dev/core@v[0-9]*) echo "core " ;;
-    opmodel.dev/catalogs/opm@v4) echo "catalog_opm opm-" ;;
+    opmodel.dev/catalogs/opm@v[0-9]*) echo "catalog_opm opm-" ;;
     github.com/open-platform-model/library) echo "library " ;;
     github.com/open-platform-model/opm-controller) echo "opm-controller " ;;
     # The controller module, released from opm-controller on its own train.
@@ -425,11 +430,11 @@ pins_opm_controller() {
 
 pins_cli() {
   local ref="$1" f mv major
-  # cli_row KEY DISPLAY VERSION: as the cli's row(), empty is no row.
+  # cli_row KEY DISPLAY VERSION [CLASS]: as the cli's row(), empty is no row.
   cli_row() {
     [ -n "$3" ] || return 0
     [[ $3 =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]] || die "$1: not a v-prefixed version: $3"
-    printf '%s\t%s\tshipped\t%s\t\n' "$1" "$2" "$3"
+    printf '%s\t%s\t%s\t%s\t\n' "$1" "$2" "${4:-shipped}" "$3"
   }
   # cli_dep KEY: the v: of KEY's block in the module.cue on stdin.
   cli_dep() {
@@ -452,8 +457,16 @@ pins_cli() {
     major=${mv%%.*}
     cli_row "opmodel.dev/modules/opm_controller@v${major:-0}" "opm-controller module" "${mv:+v$mv}"
   fi
-  if f=$(pin_blob "$ref" templates/minimal/cue.mod/module.cue); then
-    cli_row opmodel.dev/catalogs/opm@v4 "opm catalog" "$(cli_dep opmodel.dev/catalogs/opm@v4 <<<"$f")"
+  # The templates ship catalog 5; catalog 4 is pinned by the trees that test
+  # it, hack/platform first among them. The two catalog rows stand together.
+  local rep=templates/minimal/cue.mod/module.cue rep4=hack/platform/cue.mod/module.cue
+  if f=$(pin_blob "$ref" "$rep"); then
+    cli_row opmodel.dev/catalogs/opm@v5 "opm catalog" "$(cli_dep opmodel.dev/catalogs/opm@v5 <<<"$f")"
+  fi
+  if f=$(pin_blob "$ref" "$rep4"); then
+    cli_row opmodel.dev/catalogs/opm@v4 "opm catalog 4" "$(cli_dep opmodel.dev/catalogs/opm@v4 <<<"$f")" test
+  fi
+  if f=$(pin_blob "$ref" "$rep"); then
     cli_row opmodel.dev/core@v1 core "$(cli_dep opmodel.dev/core@v1 <<<"$f")"
   fi
 }
@@ -482,7 +495,7 @@ receiver_pins() {
 # main they were written from (the files named above; for catalog_opm, the
 # three files after its move to core 1, for library and opm-controller,
 # their four files of the move to core 1.2.0, and for cli, its three files of
-# the move to core 1.2.0 with the module major in pins.sh and cascade.sh, each held in the suite as the copies under
+# the move to core 1.2.0 with the module major in pins.sh and cascade.sh and one catalog lane for each major, each held in the suite as the copies under
 # test/receivers/<receiver>/; the archived sandbox's from its last main): pins.sh, the lib.sh it sources, classes, and, for the
 # four product receivers, the cascade.sh that publish_paths was read from.
 # publish refuses a push or recreate when the receiver's main holds another
@@ -515,9 +528,9 @@ mirror_sources() {
         '.tasks/cascade/cascade.sh 6ca180637889ce40d88b828da6209513274b8daace8851cb22f302f39729e750'
       ;;
     cli)
-      printf '%s\n' '.tasks/cascade/pins.sh fae846453a21362772f80a3fda0569e078f680dbf1a70b96f30a169336e87cd0' \
+      printf '%s\n' '.tasks/cascade/pins.sh 29ba6e656a04fe819c58e4adcc20d5bab7b28bc52b96af1f7c976bf78fc9e851' \
         '.tasks/cascade/classes 4a0a74ffea8d3415b2edcb634ab143a7d84011bc7da0eecf39f3d66536d0e528' \
-        '.tasks/cascade/cascade.sh 43ac4e817ada7d942ea7dd3f7474311cfedb25244e2a0438f1960dbb54709ab4'
+        '.tasks/cascade/cascade.sh 9913100f33870e8e68b956582a7100e5e909dc6ee0c9286b35adb202becedf91'
       ;;
     cascade-sandbox-down)
       printf '%s\n' '.tasks/cascade/pins.sh 70791e2e9c6124a01bdddfd5647c9e5fde6283109c2ff61bd082efd619b51147' \

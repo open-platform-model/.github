@@ -36,6 +36,8 @@ expect "map: G3 upstreams of opm-controller" 0 "catalog_opm library" -- in_lib g
 expect "map: G3 upstreams of library" 0 "core catalog_opm" -- in_lib g3_upstreams library
 expect "map: G3 upstreams of catalog_opm leave out cli" 0 "core" -- in_lib g3_upstreams catalog_opm
 expect "map: expect pair for a catalog tag drops opm-" 0 "opmodel.dev/catalogs/opm@v4=v4.5.1" -- in_lib expect_pair catalog_opm opm-v4.5.1
+expect "map: expect pair for a catalog tag of major 5 names catalog 5" 0 "opmodel.dev/catalogs/opm@v5=v5.0.0" -- in_lib expect_pair catalog_opm opm-v5.0.0
+expect "map: a catalog tag with no major has no pair" 1 "" -- in_lib expect_pair catalog_opm opm-latest
 expect "map: expect pair for core" 0 "opmodel.dev/core@v2=v2.0.0-beta.3" -- in_lib expect_pair core v2.0.0-beta.3
 expect "map: expect pair for a core tag of major 1" 0 "opmodel.dev/core@v1=v1.2.1" -- in_lib expect_pair core v1.2.1
 expect "map: expect pair for a core tag of major 2 with a prerelease" 0 "opmodel.dev/core@v2=v2.0.0-beta.5" -- in_lib expect_pair core v2.0.0-beta.5
@@ -44,6 +46,8 @@ expect "map: expect pair for library" 0 "github.com/open-platform-model/library=
 expect "map: expect pair for opm-controller" 0 "github.com/open-platform-model/opm-controller=v1.0.0-beta.9" -- in_lib expect_pair opm-controller v1.0.0-beta.9
 expect "map: expect pair for the sandbox" 0 "github.com/open-platform-model/cascade-sandbox-up=v0.2.0" -- in_lib expect_pair cascade-sandbox-up v0.2.0
 expect "map: changelog source of the catalog pin" 0 "catalog_opm opm-" -- in_lib changelog_source opmodel.dev/catalogs/opm@v4
+expect "map: changelog source of the catalog pin at major 5" 0 "catalog_opm opm-" -- in_lib changelog_source opmodel.dev/catalogs/opm@v5
+expect "map: a catalog path with no major has no changelog source" 1 "" -- in_lib changelog_source opmodel.dev/catalogs/opm
 expect "map: a third-party pin has no changelog source" 1 "" -- in_lib changelog_source cue.dev/x/k8s.io@v0
 expect "map: changelog source of core at major 1" 0 "core " -- in_lib changelog_source opmodel.dev/core@v1
 expect "map: changelog source of core at major 2" 0 "core " -- in_lib changelog_source opmodel.dev/core@v2
