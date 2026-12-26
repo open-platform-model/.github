@@ -530,7 +530,7 @@ mirror_sources() {
     cli)
       printf '%s\n' '.tasks/cascade/pins.sh 29ba6e656a04fe819c58e4adcc20d5bab7b28bc52b96af1f7c976bf78fc9e851' \
         '.tasks/cascade/classes 4a0a74ffea8d3415b2edcb634ab143a7d84011bc7da0eecf39f3d66536d0e528' \
-        '.tasks/cascade/cascade.sh 9913100f33870e8e68b956582a7100e5e909dc6ee0c9286b35adb202becedf91'
+        '.tasks/cascade/cascade.sh 6d28c09109d2141d351144193685bcdd893c7abc48152d5f39a15cbc011f3533'
       ;;
     cascade-sandbox-down)
       printf '%s\n' '.tasks/cascade/pins.sh 70791e2e9c6124a01bdddfd5647c9e5fde6283109c2ff61bd082efd619b51147' \
